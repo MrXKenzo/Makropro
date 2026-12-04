@@ -2796,7 +2796,7 @@ function hesapla(){
               var zbK=zR(rB0K,derV);
               s+='(--- '+(idx+1)+'. DELIK - STANDART G86'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X'+vx+' Y'+vy+' Z#116.\n';
-              s+='G98 G86 X'+vx+' Y'+vy+' Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
+              s+='G98 G86 Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -2835,7 +2835,7 @@ function hesapla(){
               var zbK=zR(rB0K,derV);
               s+='(--- '+(idx+1)+'. DELIK - STANDART G85'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X'+vx+' Y'+vy+' Z#116.\n';
-              s+='G98 G85 X'+vx+' Y'+vy+' Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
+              s+='G98 G85 Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -3646,7 +3646,7 @@ function hesapla(){
               var zbK180=kd.zOff!==0?zR(rK180,derV):zR(r180(op),derV);
               s+='(--- B180 '+(idx+1)+'. DELIK - STANDART G86'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n';
-              s+='G98 G86 X[#103 - '+vx+'] Y'+vy+' Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
+              s+='G98 G86 Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -3685,7 +3685,7 @@ function hesapla(){
               var zbK180=kd.zOff!==0?zR(rK180,derV):zR(r180(op),derV);
               s+='(--- B180 '+(idx+1)+'. DELIK - STANDART G85'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n';
-              s+='G98 G85 X[#103 - '+vx+'] Y'+vy+' Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
+              s+='G98 G85 Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
