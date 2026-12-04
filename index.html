@@ -622,6 +622,7 @@ input[type=range]{width:100%;accent-color:var(--ac);}
       <option value="yarimC">Yarım Delik C</option>
       <option value="yarimU">Yarım Delik U</option>
       <option value="yuzeyTarama">Yüzey Tarama (G1 Sağa-Sola)</option>
+      <option value="egimli">Eğimli Yüzey Zikzak Tarama</option>
       <option value="agizBicagi">Ağız Bıçağı Tarama</option>
       <option value="pocket">Cep Frezeleme</option>
       <option value="kontur">Kontur Frezeleme</option>
@@ -1224,11 +1225,9 @@ function mkop(id,tip,tr,tNo,dev,ilr,ad,grupId){
     g65No:9001,g65A:'',g65B:'',g65C:'',
     ekKoord:'',ekD1:false,ekD2:false,ekD3:false,ekD4:false,
     ytDiag:467,ytYF:0,ytBitDiag:467,ytBitYF:200,ytXFazla:50,ytTkCap:64,ytDer:10,ytPaso:1,ytYBit:200,
-    // Eğimli yüzey (zikzak) - hepsi SolidWorks'ten ölçülür
-    egDiag:400, egYfark:63.053, egFazla:0, egYOfs:0, egBasX:0, egBasY:0, egBitX:0, egBitY:0, egMod:'offset', egAltBasU:64.4, egAltBasAref:-74.482, egAltBitU:94.228, egAltBitAref:6.019, egAltYon:1,
-    egBasUz:149.8, egBitUz:73.4, egBasAci:155.1, egBitAci:120.9,
-    egTakim:34.8, egDer:10, egPaso:0.5, egFeed:3000,
-    egYGen:20, egYPaso:15, egYYon:1,
+    // Eğimli yüzey (hedefe kilitli) - referans yol noktaları Y farkı egRefYF iken ölçülür
+    egYfark:0, egMesafe:420, egRefYF:0.022, egRefBasX:254.027, egRefBasY:98.704, egRefBitX:473.537, egRefBitY:99.658,
+    egDer:30, egPaso:1, egFeed:3000,
   };
 }
 
@@ -1698,58 +1697,13 @@ function yFarkInputHtml(g,gi,oid,gid){
 }
 
 
-// Eğimli yüzey tarama - başlangıç/bitiş koordinat hesabı (fit yok, ölçülen değerler)
-function egimliHesap(op){
-  function d2r(d){return d*Math.PI/180;}
-  function r2d(r){return r*180/Math.PI;}
-  var diag=parseFloat(op.egDiag)||0;
-  var yf=Math.abs(parseFloat(op.egYfark)||0);
-  var yf_signed=parseFloat(op.egYfark)||0;
-  var takim=parseFloat(op.egTakim)||34.8;
-  var yari=takim/2;
-  var fz=parseFloat(op.egFazla)||0;
-  var yofs=parseFloat(op.egYOfs)||0;
-  var mod=op.egMod||'trig';
-  var x2=Math.sqrt(Math.max(0,diag*diag-yf*yf));
-  var y2=yf_signed+yofs;
-  var dAci=r2d(Math.atan2(yf,x2));
-  var xBas,yBas,xBit,yBit,hatAci=0,hatUz=0;
-  if(mod==='offset'){
-    xBas=x2+(parseFloat(op.egBasX)||0); yBas=y2+(parseFloat(op.egBasY)||0);
-    xBit=x2+(parseFloat(op.egBitX)||0); yBit=y2+(parseFloat(op.egBitY)||0);
-  } else if(mod==='alt'){
-    var BU=parseFloat(op.egAltBasU)||64.4, BA=parseFloat(op.egAltBasAref)||-74.482;
-    var EU=parseFloat(op.egAltBitU)||94.228, EA=parseFloat(op.egAltBitAref)||6.019;
-    var yon=parseFloat(op.egAltYon)||1;
-    var bA=BA-dAci, eA=EA-dAci;
-    var bx=x2+BU*Math.cos(d2r(bA)), by=y2+BU*Math.sin(d2r(bA));
-    var ex=x2+EU*Math.cos(d2r(eA)), ey=y2+EU*Math.sin(d2r(eA));
-    var dx=ex-bx, dy=ey-by, L=Math.sqrt(dx*dx+dy*dy);
-    var ux=dx/L, uy=dy/L;
-    hatAci=r2d(Math.atan2(dy,dx)); hatUz=Math.round(L*1000)/1000;
-    bx-=ux*fz; by-=uy*fz; ex+=ux*fz; ey+=uy*fz;
-    xBas=bx+yari*uy*yon; yBas=by-yari*ux*yon;
-    xBit=ex+yari*uy*yon; yBit=ey-yari*ux*yon;
-  } else {
-    var BU2=parseFloat(op.egBasUz)||0, EU2=parseFloat(op.egBitUz)||0;
-    var BA2=parseFloat(op.egBasAci)||0, EA2=parseFloat(op.egBitAci)||0;
-    var bA2=BA2-dAci, eA2=EA2-dAci;
-    xBas=x2+BU2*Math.cos(d2r(bA2))+yari*Math.sin(d2r(dAci));
-    yBas=y2+BU2*Math.sin(d2r(bA2))+yari;
-    xBit=x2+EU2*Math.cos(d2r(eA2))+yari*Math.sin(d2r(dAci));
-    yBit=y2+EU2*Math.sin(d2r(eA2))+yari;
-    if(fz!==0){
-      var fx=fz*Math.cos(d2r(dAci)),fy=fz*Math.sin(d2r(dAci));
-      xBas-=fx;yBas+=fy;xBit+=fx;yBit-=fy;
-    }
-  }
-  return {
-    xBas:Math.round(xBas*1000)/1000, yBas:Math.round(yBas*1000)/1000,
-    xBit:Math.round(xBit*1000)/1000, yBit:Math.round(yBit*1000)/1000,
-    x2:Math.round(x2*1000)/1000,     y2:Math.round(y2*1000)/1000,
-    dAci:Math.round(dAci*1000)/1000, hatAci:Math.round(hatAci*1000)/1000,
-    hatUz:hatUz
-  };
+// Eğimli yüzey tarama - HEDEFE KILITLI: referans yol noktaları (fazlalık + takım yarıçapı dahil)
+// ölçülen Y farkına göre G54 sıfırı etrafında döndürülür. Açı fonksiyonu yok, sadece SQRT.
+function egNum(op, k, def) {
+  var val = op && op[k];
+  return (val !== undefined && val !== null && val !== '' && !isNaN(parseFloat(val)))
+    ? parseFloat(val)
+    : def;
 }
 
 // Güvenlik payı (#6) kutusu - operasyon bazlı (op.tEmn), yoksa genel ayar (vEmn)
@@ -1760,147 +1714,165 @@ function guvenlikPayiHtml(op,oid){
   return '<div class="row2"><div class="rf"><label>Güvenlik Payı (mm) #6</label><input type="number" value="'+val+'" step="0.1" min="0" onchange="oSet('+oid+',\'tEmn\',parseFloat(this.value))"></div></div>';
 }
 
-function egimliPanelHtml(op,oid){
-  var eg=egimliHesap(op);
-  var mod=op.egMod||'trig';
-  function f(lbl,key,val,st){
-    return '<div class="rf"><label>'+lbl+'</label><input type="number" value="'+(op[key]!==undefined?op[key]:val)+'" step="'+(st||'0.001')+'" onchange="oSet('+oid+',\''+key+'\',parseFloat(this.value))"></div>';
-  }
-  var h='<div class="sep"></div><div class="lbl">EGİMLİ YÜZEY (ZİKZAK)</div>';
-  h+='<div class="rf"><label>Hesap Modu</label><select onchange="oSet('+oid+',\'egMod\',this.value)" style="background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:5px;width:100%">';
-  h+='<option value="offset"'+(mod==='offset'?' selected':'')+'>D2 Ofseti (X/Y direkt)</option>';
-  h+='<option value="alt"'+(mod==='alt'?' selected':'')+'>Alt Yüzey (hat + dik telafi)</option>';
-  h+='<option value="trig"'+(mod==='trig'?' selected':'')+'>Trigonometrik (uzunluk/açı)</option>';
-  h+='</select></div>';
-  h+='<div class="row2">'+f('Diagonal (#181)','egDiag',400)+f('Y Farkı (#3)','egYfark',0)+'</div>';
-  h+='<div class="row2">'+f('Y Ofseti (#188)','egYOfs',0)+f('Takım Çapı','egTakim',34.8,'0.1')+'</div>';
-  if(mod==='offset'){
-    h+='<div class="row2">'+f('Baş X (D2\'den)','egBasX',0)+f('Baş Y (D2\'den)','egBasY',0)+'</div>';
-    h+='<div class="row2">'+f('Bit X (D2\'den)','egBitX',0)+f('Bit Y (D2\'den)','egBitY',0)+'</div>';
-  } else if(mod==='alt'){
-    h+='<div class="row2">'+f('Baş Uzunluk','egAltBasU',64.4,'0.001')+f('Baş Ref Açı','egAltBasAref',-74.482,'0.001')+'</div>';
-    h+='<div class="row2">'+f('Bit Uzunluk','egAltBitU',94.228,'0.001')+f('Bit Ref Açı','egAltBitAref',6.019,'0.001')+'</div>';
-    h+='<div class="row2">'+f('Fazlalık (#187)','egFazla',0,'1')+'<div class="rf"><label>Yön (+1/-1)</label><input type="number" value="'+(op.egAltYon||1)+'" step="1" onchange="oSet('+oid+',\'egAltYon\',parseFloat(this.value))"></div></div>';
+function egKademeEkle(opId) {
+  var op = O.find(function(o) { return o.id === parseInt(opId, 10); });
+  if (!op) return;
+  if (!op.egKademeler) op.egKademeler = [];
+  var son = op.egKademeler.length > 0 ? op.egKademeler[op.egKademeler.length - 1] : null;
+  var sonDer = son ? egNum(son, 'der', egNum(op, 'egDer', 30)) : egNum(op, 'egDer', 30);
+  var sonOff = son ? egNum(son, 'zOff', egNum(op, 'ytZOfset', 0)) : egNum(op, 'ytZOfset', 0);
+  op.egKademeler.push({ zOff: sonOff, der: sonDer });
+  renderO();
+}
+
+function egKademeSil(opId, idx) {
+  var op = O.find(function(o) { return o.id === parseInt(opId, 10); });
+  if (!op || !op.egKademeler) return;
+  op.egKademeler.splice(idx, 1);
+  renderO();
+}
+
+function egKademeSet(opId, idx, field, val) {
+  var op = O.find(function(o) { return o.id === parseInt(opId, 10); });
+  if (!op || !op.egKademeler || !op.egKademeler[idx]) return;
+  if (typeof field === 'number') {
+    op.egKademeler[idx].der = isNaN(field) ? 0 : field;
   } else {
-    h+='<div class="row2">'+f('Baş Uzunluk (#182)','egBasUz',149.8,'0.01')+f('Bit Uzunluk (#183)','egBitUz',73.4,'0.01')+'</div>';
-    h+='<div class="row2">'+f('Baş Açı (#184)','egBasAci',155.1,'0.01')+f('Bit Açı (#185)','egBitAci',120.9,'0.01')+'</div>';
-    h+=f('Fazlalık (#187)','egFazla',0,'1');
+    op.egKademeler[idx][field] = isNaN(val) ? 0 : val;
   }
-  h+='<div class="row2">'+f('Z Derinlik (#194)','egDer',10,'0.1')+f('Z Paso (#195)','egPaso',0.5,'0.1')+'</div>';
-  h+='<div class="row2">'+f('Yanal Genişlik (#158)','egYGen',20,'0.1')+f('Yanal Paso (#159)','egYPaso',15,'0.1')+'</div>';
-  h+='<div class="row2">'+f('İlerleme F','egFeed',3000,'100')+'<div class="rf"><label>Yanal Yön #122 (+1/-1)</label><input type="number" value="'+(op.egYYon||1)+'" step="1" onchange="oSet('+oid+',\'egYYon\',parseFloat(this.value)||1)"></div></div>';
-  h+='<div class="rf"><label>Z Offset (mm)</label><input type="number" value="'+(op.zOff||0)+'" step="0.001" onchange="oSet('+oid+',\'zOff\',parseFloat(this.value))"></div>';
-  var egInfo='(yüzey açısı '+eg.dAci+'°)';
-  if(mod==='alt')egInfo+=' Hat: '+eg.hatUz+'mm @ '+eg.hatAci+'°';
-  h+='<div style="background:#151a28;border:1px solid #2a3550;border-radius:6px;padding:10px;margin-top:8px;font-size:0.82em;color:#8899bb">';
-  h+='Hesaplanan: <b style="color:#4fc3f7">Baş</b> X'+eg.xBas+' Y'+eg.yBas+' &nbsp; <b style="color:#4fc3f7">Bit</b> X'+eg.xBit+' Y'+eg.yBit+' &nbsp;'+egInfo;
-  h+='</div>';
+  renderO();
+}
+
+function egimliPanelHtml(op, oid) {
+  function f(lbl, key, val, st) {
+    var cur = (op[key] !== undefined && op[key] !== null && op[key] !== '') ? op[key] : val;
+    return '<div class="rf"><label>' + lbl + '</label><input type="number" value="' + cur + '" step="' + (st || '0.001') + '" onchange="oSet(' + oid + ',\'' + key + '\',parseFloat(this.value)||0)"></div>';
+  }
+
+  var h = '<div class="sep"></div><div class="lbl">EĞİMLİ YÜZEY ZİKZAK TARAMA (HEDEFE KİLİTLİ)</div>';
+  h += '<div class="row2">' + f('Ölçülen Y Farkı (#3)', 'egYfark', 0) + f('Delikler Arası Mesafe (#181)', 'egMesafe', 420) + '</div>';
+  h += '<div class="row2">' + f('Ref. Y Farkı (#180)', 'egRefYF', 0.022) + '<div class="rf"></div></div>';
+  h += '<div class="row2">' + f('Ref. Başlangıç X (#182)', 'egRefBasX', 254.027) + f('Ref. Başlangıç Y (#183)', 'egRefBasY', 98.704) + '</div>';
+  h += '<div class="row2">' + f('Ref. Bitiş X (#184)', 'egRefBitX', 473.537) + f('Ref. Bitiş Y (#185)', 'egRefBitY', 99.658) + '</div>';
+  h += '<div class="row2">' + f('1. Kademe Z Derinlik (#160)', 'egDer', 30, '0.1') + f('1. Kademe Z Ofset (#170)', 'ytZOfset', 0) + '</div>';
+  h += '<div class="row2">' + f('İlerleme F', 'egFeed', 3000, '100') + '<div class="rf" style="justify-content:flex-end"><label>&nbsp;</label><button class="btn o sm" style="width:100%" onclick="egKademeEkle(' + oid + ')">+ Z Kademesi Ekle</button></div></div>';
+
+  if (op.egKademeler && op.egKademeler.length > 0) {
+    op.egKademeler.forEach(function(kd, ki) {
+      h += '<div style="background:var(--bg2);border:1px solid var(--br);border-radius:6px;padding:6px 8px;margin-bottom:6px">';
+      h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">';
+      h += '<span style="font-size:11px;font-weight:700;color:var(--ac3)">↳ ' + (ki + 2) + '. Kademe (Aynı Eğimli Hat / Farklı Z)</span>';
+      h += '<button style="background:transparent;border:1px solid #f8514944;color:#f85149;border-radius:3px;padding:1px 6px;font-size:10px;cursor:pointer" onclick="egKademeSil(' + oid + ',' + ki + ')">✕</button>';
+      h += '</div><div class="row2">';
+      h += '<div class="rf"><label>Z Ofset (#170, mm)</label><input type="number" value="' + egNum(kd, 'zOff', 0) + '" step="0.001" onchange="egKademeSet(' + oid + ',' + ki + ',\'zOff\',parseFloat(this.value)||0)"></div>';
+      h += '<div class="rf"><label>Z Derinlik (#160, mm)</label><input type="number" value="' + egNum(kd, 'der', 30) + '" step="0.1" onchange="egKademeSet(' + oid + ',' + ki + ',\'der\',parseFloat(this.value)||0)"></div>';
+      h += '</div></div>';
+    });
+  }
   return h;
 }
 
-function egimliZikzakKod(op, isB180){
-  var feed = parseFloat(op.egFeed) || 3000;
-  var yari = (parseFloat(op.egTakim) || 34.8) / 2;
-  var yGen = Math.abs(parseFloat(op.egYGen) || 0);
-  var yPaso = Math.abs(parseFloat(op.egYPaso) || 10);
-  var yYon = (parseFloat(op.egYYon) < 0) ? -1 : 1;
-  var egMod = op.egMod || 'trig';
-  var yonEtiket = isB180 ? 'B180' : 'B0';
-  var nKoord = isB180 ? 890 : 690;
-  var nZKat  = isB180 ? 800 : 700;
-  var nZik   = isB180 ? 810 : 710;
-  var nSon   = isB180 ? 820 : 720;
+function egimliZikzakKod(op, isB180) {
+  var v      = getV();
+  var feed   = egNum(op, 'egFeed', op.ilr || 3000);
+  var paso   = egNum(op, 'egPaso', 1);
+  var baseOff = egNum(op, 'ytZOfset', 0);
+  var baseDer = egNum(op, 'egDer', 30);
+  var yon    = isB180 ? 'B180' : 'B0';
+  var nSayac = isB180 ? 200 : 100;
 
-  function xExpr(expr){
-    return isB180 ? '[#103 - ' + expr + ']' : expr;
+  var kademeler = [{ zOff: baseOff, der: baseDer }];
+  if (op.egKademeler && op.egKademeler.length > 0) {
+    op.egKademeler.forEach(function(k) {
+      kademeler.push({
+        zOff: egNum(k, 'zOff', 0),
+        der:  egNum(k, 'der', baseDer)
+      });
+    });
   }
 
-  var s = '(EGIMLI YUZEY ' + yonEtiket + ' - ZIKZAK YANAL TARAMA)\n';
-  s += '#3 = '   + (op.egYfark || 0)    + '              (Y FARKI - MAKINADA GIR)\n';
-  s += '#188 = ' + (op.egYOfs || 0)     + '          (Y OFSETI)\n';
-  s += '#181 = ' + (op.egDiag || 400)   + '          (DIAGONAL)\n';
-  s += '#182 = ' + (op.egBasUz || 0)    + '          (BASLANGIC UZUNLUK)\n';
-  s += '#183 = ' + (op.egBitUz || 0)    + '          (BITIS UZUNLUK)\n';
-  s += '#184 = ' + (op.egBasAci || 0)   + '          (BASLANGIC ACI)\n';
-  s += '#185 = ' + (op.egBitAci || 0)   + '          (BITIS ACI)\n';
-  s += '#186 = ' + yari                 + '          (TAKIM YARICAP)\n';
-  s += '#187 = ' + (op.egFazla || 0)    + '          (FAZLALIK)\n';
-  s += '#194 = ' + (op.egDer || 10)     + '          (DERINLIK)\n';
-  s += '#195 = ' + (op.egPaso || 0.5)   + '          (Z PASO)\n';
-  s += '#158 = ' + yGen                 + '          (YANAL TARAMA GENISLIGI)\n';
-  s += '#159 = ' + yPaso                + '          (YANAL PASO ADIMI)\n';
-  s += '#122 = ' + yYon                 + '          (YANAL YON +1/-1)\n';
-  s += '#197 = #8 + #6 + #194 + #9          (TOPLAM Z)\n';
-  s += '#196 = 0          (Z SAYAC)\n';
+  function xE(val) { return isB180 ? '[#103 - ' + val + ']' : val; }
+  var rBase    = isB180 ? '#112' : '#115';
+  var gRef     = isB180 ? '#114' : '#116';
+  var boyRef   = '#8';
+  var tabanRef = '#6';
 
-  if(egMod === 'offset'){
-    s += '(--- KOORDINAT (D2 OFSETI) ---)\n';
-    s += '#170 = SQRT[#181 * #181 - #3 * #3]          (X2)\n';
-    s += '#189 = #3 + #188          (Y2 = YF + YOFS)\n';
-    s += '#190 = #170 + ' + (parseFloat(op.egBasX) || 0) + '          (X BAS)\n';
-    s += '#191 = #189 + ' + (parseFloat(op.egBasY) || 0) + '          (Y BAS)\n';
-    s += '#192 = #170 + ' + (parseFloat(op.egBitX) || 0) + '          (X BIT)\n';
-    s += '#193 = #189 + ' + (parseFloat(op.egBitY) || 0) + '          (Y BIT)\n';
-    s += 'N' + nKoord + '\n';
-  } else {
-    s += '(--- KOORDINAT HESAP (TRIGONOMETRI) ---)\n';
-    s += '#170 = SQRT[#181 * #181 - #3 * #3]          (X2)\n';
-    s += '#171 = ATAN[#3] / [#170]          (YUZEY ACISI)\n';
-    s += '#172 = #184 - #171          (BAS ACI)\n';
-    s += '#173 = #185 - #171          (BIT ACI)\n';
-    s += '#190 = #170 + #182 * COS[#172] + #186 * SIN[#171]          (X BAS)\n';
-    s += '#191 = #3 + #188 + #182 * SIN[#172] + #186          (Y BAS)\n';
-    s += '#192 = #170 + #183 * COS[#173] + #186 * SIN[#171]          (X BIT)\n';
-    s += '#193 = #3 + #188 + #183 * SIN[#173] + #186          (Y BIT)\n';
-    s += 'IF [#187 EQ 0] GOTO ' + nKoord + '\n';
-    s += '#190 = #190 - #187 * COS[#171]\n';
-    s += '#191 = #191 + #187 * SIN[#171]\n';
-    s += '#192 = #192 + #187 * COS[#171]\n';
-    s += '#193 = #193 - #187 * SIN[#171]\n';
-    s += 'N' + nKoord + '\n';
+  var s = '(--- HEDEFE KILITLI PARCA VE REFERANS DEGISKENLERI ---)\n';
+  s += '#3 = '   + egNum(op, 'egYfark', 0)         + '             (OLCULEN Y FARKI - HER PARCADA)\n';
+  s += '#181 = ' + egNum(op, 'egMesafe', 420)      + '           (MERKEZ DELIK G54 0 - IKINCI DELIK MESAFESI)\n';
+  s += '#180 = ' + egNum(op, 'egRefYF', 0.022)     + '         (REFERANS NOKTALARIN OLCULDUGU Y FARKI)\n';
+  s += '#182 = ' + egNum(op, 'egRefBasX', 254.027) + '       (REF BASLANGIC X - B0)\n';
+  s += '#183 = ' + egNum(op, 'egRefBasY', 98.704)  + '        (REF BASLANGIC Y)\n';
+  s += '#184 = ' + egNum(op, 'egRefBitX', 473.537) + '       (REF BITIS X - B0)\n';
+  s += '#185 = ' + egNum(op, 'egRefBitY', 99.658)  + '        (REF BITIS Y)\n';
+  s += '(--- DONME: ACI FONKSIYONU YOK, SADECE SQRT ---)\n';
+  s += 'IF [ABS[#3] GE #181] THEN #3000 = 1 (Y FARKI MESAFEDEN BUYUK OLAMAZ)\n';
+  s += '#171 = #3 / #181                     (OLCULEN SIN)\n';
+  s += '#172 = SQRT[1 - [#171 * #171]]       (OLCULEN COS)\n';
+  s += '#173 = #180 / #181                   (REFERANS SIN)\n';
+  s += '#174 = SQRT[1 - [#173 * #173]]       (REFERANS COS)\n';
+  s += '#175 = [#171 * #174] - [#172 * #173] (DONME SIN)\n';
+  s += '#176 = [#172 * #174] + [#171 * #173] (DONME COS)\n';
+  s += '(--- G54 SIFIRI ETRAFINDA DONDURME - ' + yon + ' KOORDINATI ---)\n';
+  s += '#190 = [#182 * #176] - [#183 * #175] (BASLANGIC X)\n';
+  s += '#191 = [#182 * #175] + [#183 * #176] (BASLANGIC Y)\n';
+  s += '#192 = [#184 * #176] - [#185 * #175] (BITIS X)\n';
+  s += '#193 = [#184 * #175] + [#185 * #176] (BITIS Y)\n';
+  s += '(HESAPLAR SONU)\n\n';
+  if (v.mTip !== 'dik') {
+    s += 'M11\n';
+    s += 'G0 ' + yon + '.\n';
+    s += 'G4 X1\n';
+    s += 'M10\n';
   }
+  s += 'G54\n';
+  s += 'M6 T' + (op.tNo || 1) + '\n';
+  s += 'G0 G90 X' + xE('#190') + ' Y#191' + (v.mW0 ? ' W0.' : '') + ' M3 S' + (op.dev || 1800) + '\n';
+  s += 'G5.1 Q1\n';
+  s += 'G43 H' + (op.tNo || 1) + ' Z' + gRef + '.\n';
+  s += 'M8\n\n';
+  s += '(EGIMLI YUZEY ZIKZAK TARAMA - ' + yon + ')\n';
+  s += '#161 = ' + paso + '             (YT Z PASO MIKTARI)\n';
+  s += 'G0 X' + xE('#190') + ' Y#191 Z' + gRef + '.\n\n';
 
-  s += '(--- HAT BOYU VE DIK YANAL BIRIM VEKTORLER ---)\n';
-  s += '#113 = SQRT[[[#192 - #190] * [#192 - #190]] + [[#193 - #191] * [#193 - #191]]]  (HAT UZUNLUGU)\n';
-  s += '#145 = [#192 - #190] / #113          (HAT BIRIM X)\n';
-  s += '#146 = [#193 - #191] / #113          (HAT BIRIM Y)\n';
-  s += '#147 = [0 - #146] * #122             (DIK YANAL BIRIM X)\n';
-  s += '#148 = #145 * #122                   (DIK YANAL BIRIM Y)\n';
+  kademeler.forEach(function(kd, idx) {
+    var kOff = kd.zOff;
+    var kDer = kd.der;
+    var kRNok;
+    if (kOff !== 0) {
+      var absOffK = Math.abs(kOff);
+      var sgnK = kOff < 0 ? '- ' + fm(absOffK) : '+ ' + fm(absOffK);
+      kRNok = isB180 ? '[#111 ' + sgnK + ' + #8 + #6]' : '[0 ' + sgnK + ' + #8 + #6]';
+    } else {
+      kRNok = rBase;
+    }
 
-  if(isB180){
-    s += '#112 = #111 + #8 + #6    (B180 R NOKTASI)\n';
-    s += 'G0 X' + xExpr('#190') + ' Y#191 Z#114.\n';
-    s += 'G0 Z#112.\n';
-  } else {
-    s += 'G0 X' + xExpr('#190') + ' Y#191 Z#116.\n';
-    s += 'G0 Z#115.\n';
-  }
+    var nBas = nSayac;
+    var nSon = nSayac + 10;
+    nSayac += 20;
 
-  var rRef = isB180 ? '#112' : '#115';
-  var gRef = isB180 ? '#114' : '#116';
+    s += '(--- EGIMLI ' + (idx + 1) + '. KADEME' + (kOff !== 0 ? ' [Z ofset:' + fm(kOff) + ']' : '') + ' Der:' + fm(kDer) + 'mm ---)\n';
+    s += '#170 = ' + fm(kOff) + '            (YT Z OFSET)\n';
+    s += '#160 = ' + fm(kDer) + '            (YT HEDEF DERINLIK)\n';
+    s += '#178 = ' + kRNok + '                (AKTIF Z - R NOKTASINDAN BASLAR)\n';
+    s += '#169 = [' + kRNok + ' - [' + boyRef + ' + ' + tabanRef + ' + #160 + #9]]  (HEDEF Z)\n';
+    s += 'G0 Z' + kRNok + '.\n';
+    s += 'N' + nBas + '\n';
+    s += '  #178 = #178 - #161\n';
+    s += '  IF [#178 LT #169] THEN #178 = #169\n';
+    s += '  G1 X' + xE('#190') + ' Y#191 Z#178 F' + feed + '.\n';
+    s += '  G1 X' + xE('#192') + ' Y#193 Z#178 F' + feed + '.\n';
+    s += '  IF [#178 LE #169] GOTO ' + nSon + '\n';
+    s += '  #178 = #178 - #161\n';
+    s += '  IF [#178 LT #169] THEN #178 = #169\n';
+    s += '  G1 X' + xE('#192') + ' Y#193 Z#178 F' + feed + '.\n';
+    s += '  G1 X' + xE('#190') + ' Y#191 Z#178 F' + feed + '.\n';
+    s += '  IF [#178 GT #169] GOTO ' + nBas + '\n';
+    s += 'N' + nSon + '\n\n';
+  });
 
-  s += 'N' + nZKat + '\n';
-  s += '#196 = #196 + #195\n';
-  s += 'IF [#196 GT #197] THEN #196 = #197\n';
-  s += '#121 = 0          (YANAL ADIM SAYACI)\n';
-  s += 'G0 X' + xExpr('#190') + ' Y#191\n';
-  s += 'G1 Z[' + rRef + ' - #196] F' + feed + '.\n';
-  s += 'N' + nZik + '\n';
-  s += 'G1 X' + xExpr('[#192 + #121 * #147]') + ' Y[#193 + #121 * #148] F' + feed + '.\n';
-  s += 'IF [#121 GE #158] GOTO ' + nSon + '\n';
-  s += '#121 = #121 + #159\n';
-  s += 'IF [#121 GT #158] THEN #121 = #158\n';
-  s += 'G1 X' + xExpr('[#192 + #121 * #147]') + ' Y[#193 + #121 * #148] F' + feed + '.\n';
-  s += 'G1 X' + xExpr('[#190 + #121 * #147]') + ' Y[#191 + #121 * #148] F' + feed + '.\n';
-  s += 'IF [#121 GE #158] GOTO ' + nSon + '\n';
-  s += '#121 = #121 + #159\n';
-  s += 'IF [#121 GT #158] THEN #121 = #158\n';
-  s += 'G1 X' + xExpr('[#190 + #121 * #147]') + ' Y[#191 + #121 * #148] F' + feed + '.\n';
-  s += 'GOTO ' + nZik + '\n';
-  s += 'N' + nSon + '\n';
-  s += 'G0 Z' + rRef + '.\n';
-  s += 'IF [#196 LT #197] GOTO ' + nZKat + '\n';
   s += 'G0 Z' + gRef + '.\n';
+  s += 'M9\n';
   return s;
 }
 
@@ -1977,7 +1949,7 @@ function updateGrupYF(){
 }
 
 // ===== OPERASYON =====
-var TL={kaba:'Kaba (G86)',tarama:'Tarama (G1+G2)',egimli:'Eğimli Yüzey (Zikzak)',final:'Final (G86)',havsa:'Havşa (G3+G2)',matkap:'Matkap (G83)',udrill:'U-Drill (G83)',dis:'Diş (G84/G74)',diskalemi:'Diş Kalemi (Döngü)',rayba:'Rayba (G85)',fineboring:'Fine Boring (G76)',yarimC:'Yarım Delik C (G1+G2)',yarimU:'Yarım Delik U (G1+G2)',backboring:'Back Boring (G87)',helikal:'Helisel Delik (G2/G3+Z)',pocket:'Cep Frezeleme',kontur:'Kontur Frezeleme',helikalDis:'Helikal Diş (G2+Z)',durdurma:'Program Durdur (M00/M01)',makroCagri:'Makro Çağrısı (G65)',pcd:'PCD Delik Çemberi',yuzeyTarama:'Yüzey Tarama (G1 Sağa-Sola)',agizBicagi:'Ağız Bıçağı Tarama (G1 Açılı)'};
+var TL={kaba:'Kaba (G86)',tarama:'Tarama (G1+G2)',egimli:'Eğimli Yüzey Zikzak Tarama',final:'Final (G86)',havsa:'Havşa (G3+G2)',matkap:'Matkap (G83)',udrill:'U-Drill (G83)',dis:'Diş (G84/G74)',diskalemi:'Diş Kalemi (Döngü)',rayba:'Rayba (G85)',fineboring:'Fine Boring (G76)',yarimC:'Yarım Delik C (G1+G2)',yarimU:'Yarım Delik U (G1+G2)',backboring:'Back Boring (G87)',helikal:'Helisel Delik (G2/G3+Z)',pocket:'Cep Frezeleme',kontur:'Kontur Frezeleme',helikalDis:'Helikal Diş (G2+Z)',durdurma:'Program Durdur (M00/M01)',makroCagri:'Makro Çağrısı (G65)',pcd:'PCD Delik Çemberi',yuzeyTarama:'Yüzey Tarama (G1 Sağa-Sola)',agizBicagi:'Ağız Bıçağı Tarama (G1 Açılı)'};
 var TLC={tarama:'var(--ac3)',final:'var(--ac)',kaba:'var(--ac2)',havsa:'var(--warn)',matkap:'#ff88ff',udrill:'#ff44cc',dis:'var(--dn)',diskalemi:'#ff8844',rayba:'#88ffcc',fineboring:'#aa88ff',yarimC:'#00ffcc',yarimU:'#ffaa00',backboring:'#ff6688',helikal:'#44ffcc',pocket:'#88aaff',kontur:'#ffdd88',helikalDis:'#ff4488',durdurma:'#888888',makroCagri:'#cc88ff',pcd:'#ffdd44'};
 
 
@@ -2017,6 +1989,12 @@ function renderO(){
       h+='<div class="rf"><label>Devir (S)</label><input type="number" value="'+op.dev+'" onchange="oSet('+oid+',\'dev\',parseInt(this.value))"></div>';
       h+='<div class="rf"><label>İlerleme (F)</label><input type="number" value="'+op.ilr+'" onchange="oSet('+oid+',\'ilr\',parseFloat(this.value))"></div>';
       h+='</div>';
+      if(op.tip==='egimli'){
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Z Paso (#161)</label><input type="number" value="'+(op.egPaso!==undefined&&op.egPaso!==null&&op.egPaso!==''?op.egPaso:1)+'" step="0.05" onchange="oSet('+oid+',\'egPaso\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"></div>';
+        h+='</div>';
+      }
       if(op.tip==='tarama'){
         h+='<div class="sep"></div><div class="lbl">🔄 TARAMA</div>';
         h+='<div class="row2">';
@@ -2267,14 +2245,15 @@ function renderO(){
                 h+='<div class="rf"><label>Derinlik</label><input type="number" value="'+(g.b180d||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'b180d\',parseFloat(this.value))"></div>';
               }
             }
+            h+='</div><div class="row2">';
+            h+='<div class="rf"><label>Delta+</label><input type="number" value="'+(g.v8!=null?g.v8:10)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'v8\',parseFloat(this.value))"></div>';
+            h+='<div class="rf"><label>Delta-</label><input type="number" value="'+(g.v9!=null?g.v9:10)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'v9\',parseFloat(this.value))"></div>';
+            h+='</div><div class="row2">';
             if(isB0){
               h+='<div class="rf"><label>1. Kademe Z Offset</label><input type="number" value="'+(g.b0zOff||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'b0zOff\',parseFloat(this.value))"></div>';
             }else{
               h+='<div class="rf"><label>1. Kademe Z Offset</label><input type="number" value="'+(g.b180zOff||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'b180zOff\',parseFloat(this.value))"></div>';
             }
-            h+='</div><div class="row2">';
-            h+='<div class="rf"><label>Delta+</label><input type="number" value="'+(g.v8!=null?g.v8:10)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'v8\',parseFloat(this.value))"></div>';
-            h+='<div class="rf"><label>Delta-</label><input type="number" value="'+(g.v9!=null?g.v9:10)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'v9\',parseFloat(this.value))"></div>';
             h+='</div>';
             var kademeDestek=['kaba','final','rayba','tarama','helikal'];
             if(kademeDestek.indexOf(op.tip)>=0){
@@ -2488,7 +2467,11 @@ function hesapla(){
     }
     if(v.mTip!=='dik'&&op.tr==='b180')s+='#114 = #111 + '+fm(v.v116)+'       (B180 GUVENLI DUZLEM)\n';
     s+='#6 = '+((op.tEmn!=null&&!isNaN(op.tEmn))?op.tEmn:v.emn)+'               (GUVENLI PAY)\n';
-    if(op.tr==='b0')s+='#115 = #8 + #6             (B0 R NOKTASI)\n';
+    if(op.tip==='egimli')s+='#170 = '+(parseFloat(op.ytZOfset)||0)+'             (YT Z OFSET)\n';
+    if(op.tr==='b0'){
+      if(op.tip==='egimli')s+='#115 = #8 + #6 + #170      (B0 R NOKTASI)\n';
+      else s+='#115 = #8 + #6             (B0 R NOKTASI)\n';
+    }
     s+='#116 = '+fm(v.v116)+'           (GUVENLI DUZLEM)\n';
 
     if(op.ekD1 && v.v26>0){
@@ -2577,13 +2560,15 @@ function hesapla(){
       s+='#20 = '+fm(op.bbDer||30)+'             (BACK BORING DERINLIK)\n';
       s+='#22 = '+fm(op.bbQ||0.5)+'           (BACK BORING Q)\n';
     }
-    if(G.length>0){
-      if(op.tr==='b180'&&op.tip!=='egimli'&&op.zOff!==undefined&&op.zOff!==null&&op.zOff!==''&&parseFloat(op.zOff)!==0){
+    if(op.tip==='egimli'){
+      if(op.tr==='b180')s+='#112 = #111 + #8 + #6 + #170 (B180 R NOKTASI)\n';
+    } else if(G.length>0){
+      if(op.tr==='b180'&&op.zOff!==undefined&&op.zOff!==null&&op.zOff!==''&&parseFloat(op.zOff)!==0){
         s+='#16 = '+op.zOff+'               (B180 Z OFFSET)\n';
         s+='#112 = #111 - #16 + '+v.gp+' + #6  (B180 R NOKTASI)\n';
         s+='#117 = #111 - #16 + '+v.gp+'      (B180 BASLANGIC)\n';
       }else{
-        if(op.tr==='b180'&&op.tip!=='egimli')s+='#112 = #111 + #8 + #6    (B180 R NOKTASI)\n';
+        if(op.tr==='b180')s+='#112 = #111 + #8 + #6    (B180 R NOKTASI)\n';
       }
     }
     if(op.tip==='havsa'){
@@ -3372,22 +3357,22 @@ function hesapla(){
       s+='#41 = '+fm(agX2)+'          (X BITIS)\n';
       s+='#42 = '+fm(agYArtis)+'        (Y ARTIS - HER GECIS)\n';
       s+='#43 = 0             (Y BASLANGIC)\n';
-      s+='#44 = 0             (GECIS SAYAC)\n';
+      s+='#120 = 0             (GECIS SAYAC)\n';
       var agB=op.tr==='b180'?'#111':'0', agG=op.tr==='b180'?'#114':'#116';
       s+='G0 X#40 Y#43 Z'+agG+'.\n';
       s+='G0 Z'+(op.tr==='b180'?'[#111 + #6]':'#6.')+'  (GUVENLI YAKLASMA)\n';
       s+='N'+nNo+'\n';
-      s+='  #44 = #44 + 1\n';
+      s+='  #120 = #120 + 1\n';
       s+='  #43 = #43 + #42\n';
       s+='  G0 Y#43\n';
-      s+='  G1 Z['+agB+' - [#44 * '+fm(agPas)+']] F'+op.ilr+'.\n';
+      s+='  G1 Z['+agB+' - [#120 * '+fm(agPas)+']] F'+op.ilr+'.\n';
       s+='  G1 X#41 F'+op.ilr+'.\n';
-      s+='  #44 = #44 + 1\n';
+      s+='  #120 = #120 + 1\n';
       s+='  #43 = #43 + #42\n';
       s+='  G0 Y#43\n';
-      s+='  G1 Z['+agB+' - [#44 * '+fm(agPas)+']] F'+op.ilr+'.\n';
+      s+='  G1 Z['+agB+' - [#120 * '+fm(agPas)+']] F'+op.ilr+'.\n';
       s+='  G1 X#40 F'+op.ilr+'.\n';
-      s+='IF [#44 LT '+agGecis+'] GOTO '+nNo+'\n';
+      s+='IF [#120 LT '+agGecis+'] GOTO '+nNo+'\n';
       s+='G0 Z'+agG+'.\n';
       nNo+=100;
     }
@@ -3915,8 +3900,14 @@ function hesapla(){
     if(!v.hesapSadeceBasta||(v.hesapSadeceBasta&&ilk)){
       prog+=yH(op);
     }
-    if(ilk||sTr!==op.tr){if(v.mTip!=='dik'){if(!ilk)prog+='Y500.\n';prog+='M11\nG0 '+(op.tr==='b0'?'B0':'B180')+'.\nG4 X1\nM10\n';}if(ilk)prog+='G54\n';sTr=op.tr;}
-    prog+=yTK(op);
+    if(op.tip==='egimli'){
+      if(!ilk && v.mTip!=='dik') prog+='Y500.\n';
+      sTr=op.tr;
+      sTK=op.tNo;
+    } else {
+      if(ilk||sTr!==op.tr){if(v.mTip!=='dik'){if(!ilk)prog+='Y500.\n';prog+='M11\nG0 '+(op.tr==='b0'?'B0':'B180')+'.\nG4 X1\nM10\n';}if(ilk)prog+='G54\n';sTr=op.tr;}
+      prog+=yTK(op);
+    }
     var grubsuz=['durdurma','makroCagri','matkap','udrill','dis','diskalemi','fineboring','yuzeyTarama','backboring','helikal','pocket','kontur','helikalDis','agizBicagi'];
     var trBagımsız=['durdurma','makroCagri','agizBicagi'];
     if(grubsuz.indexOf(op.tip)>=0){
@@ -6166,5 +6157,6 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 </div>
 <script>goTab(0);</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f0f03d0605bf45f1a3b17cf7d5e6861f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
