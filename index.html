@@ -264,7 +264,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx
 .op-tarama{border-left:3px solid var(--ac3);}
 .op-final{border-left:3px solid var(--ac);}
 .op-kaba{border-left:3px solid var(--ac2);}
-.op-havsa{border-left:3px solid var(--warn);}
+.op-{border-left:3px solid var(--warn);}
 .op-matkap{border-left:3px solid #ff88ff;}
 .op-dis{border-left:3px solid var(--dn);}
 .op-diskalemi{border-left:3px solid #ff8844;}
@@ -1199,7 +1199,7 @@ function mkop(id,tip,tr,tNo,dev,ilr,ad,grupId){
     dkP:2,dkG:'M4',dkF:500,fbQ:0.1,
     // Gagalama & Dalma Yöntemi
     gagAktif:false,gagQ:3,gagR:5,gagBek:0.1,
-    kabaMod:'g86',raybaMod:'g85',
+    kabaMod:'g86',raybaMod:'g85',havsaMod:'kademeli',hDipCap:0,
     zOff:0,mDiag:0,mYF:0,disP:0,
     ek1Diag:0,ek1YF:0,ek2Diag:0,ek2YF:0,ek3Diag:0,ek3YF:0,
     ek4Diag:0,ek4YF:0,ek5Diag:0,ek5YF:0,ek6Diag:0,ek6YF:0,
@@ -2089,7 +2089,12 @@ function renderO(){
       if(op.tip==='havsa'){
         h+='<div class="sep"></div><div class="lbl">🔶 HAVŞA</div>';
         h+='<div class="row2">';
-        h+='<div class="rf"><label>Havşa Çapı (mm)</label><input type="number" value="'+(op.hCap||20)+'" step="0.001" onchange="oSet('+oid+',\'hCap\',parseFloat(this.value))"></div>';
+        h+='<div class="rf"><label>Havşa Yöntemi</label><select onchange="oSet('+oid+',\'havsaMod\',this.value)"><option value="kademeli"'+(op.havsaMod!=='heliselKonik'?' selected':'')+'>Kademeli Dairesel (G2/G3)</option><option value="heliselKonik"'+(op.havsaMod==='heliselKonik'?' selected':'')+'>Helisel Konik (Yuvarlak/Üçgen Elmas)</option></select></div>';
+        if(op.havsaMod==='heliselKonik'){
+          h+='<div class="rf"><label>Dip Delik Çapı (mm)</label><input type="number" value="'+(op.hDipCap||0)+'" step="0.001" onchange="oSet('+oid+',\'hDipCap\',parseFloat(this.value)||0)"></div>';
+        }
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>'+(op.havsaMod==='heliselKonik'?'Üst Havşa Çapı (mm)':'Havşa Çapı (mm)')+'</label><input type="number" value="'+(op.hCap||20)+'" step="0.001" onchange="oSet('+oid+',\'hCap\',parseFloat(this.value))"></div>';
         h+='<div class="rf"><label>Takım Çapı (mm)</label><input type="number" value="'+(op.hTCap||10)+'" step="0.001" onchange="oSet('+oid+',\'hTCap\',parseFloat(this.value))"></div>';
         h+='</div><div class="row2">';
         if(op.tr==='b0'){
@@ -2098,7 +2103,7 @@ function renderO(){
           h+='<div class="rf"><label>🟣 B180 Derinlik (mm)</label><input type="number" value="'+(op.hDerB180||5)+'" step="0.001" onchange="oSet('+oid+',\'hDerB180\',parseFloat(this.value))"></div>';
         }
         h+='<div class="rf"><label>Paso (mm)</label><input type="number" value="'+(op.hPaso||0.5)+'" step="0.001" onchange="oSet('+oid+',\'hPaso\',parseFloat(this.value))"></div>';
-        h+='<div class="rf"><label>Köşe R (mm)</label><input type="number" value="'+(op.hKoseR||0)+'" step="0.001" onchange="oSet('+oid+',\'hKoseR\',parseFloat(this.value))"></div>';
+        h+='<div class="rf"><label>'+(op.havsaMod==='heliselKonik'?'Elmas Radyüsü R (mm)':'Köşe R (mm)')+'</label><input type="number" value="'+(op.hKoseR||0)+'" step="0.001" onchange="oSet('+oid+',\'hKoseR\',parseFloat(this.value))"></div>';
         h+='</div><div class="row2">';
         h+='<div class="rf"><label>Z Offset (mm)</label><input type="number" value="'+(op.zOff||0)+'" step="0.001" onchange="oSet('+oid+',\'zOff\',parseFloat(this.value))"></div>';
         h+='</div>';
@@ -2443,9 +2448,10 @@ function hesapla(){
     if(op.tr==='b180')s+='#10 = '+v.v10+'            (PARCA GENISLIGI)\n';
     if(op.tip==='tarama'||op.tip==='helikal')s+='#11 = '+(op.tCap||(op.tip==='helikal'&&op.hkTkCap)||v.v11)+'           (TAKIM CAPI)\n';
     if(op.tip==='havsa'){
-      s+='#13 = '+(op.hCap||v.v13)+'           (HAVSA CAPI)\n';
+      s+='#13 = '+(op.hCap||v.v13)+'           (HAVSA UST CAPI)\n';
       s+='#14 = '+(op.hTCap||v.v14)+'            (HAVSA TAKIM CAPI)\n';
-      s+='#22 = '+(op.hKoseR!=null?op.hKoseR:v.v21)+'            (HAVSA KÖSE RADYUS)\n';
+      s+='#22 = '+(op.hKoseR!=null?op.hKoseR:v.v21)+'            (HAVSA ELMAS/KOSE RADYUS)\n';
+      if(op.havsaMod==='heliselKonik')s+='#23 = '+(op.hDipCap||0)+'            (HAVSA DIP DELIK CAPI)\n';
       if(op.tr==='b0')s+='#15 = '+(op.hDerB0||v.v15)+'            (HAVSA DER. B0)\n';
       else s+='#16 = '+(op.hDerB180||v.v16)+'            (HAVSA DER. B180)\n';
       s+='#17 = '+(op.hPaso||v.v17)+'            (HAVSA PASO)\n';
@@ -2573,8 +2579,20 @@ function hesapla(){
     }
     if(op.tip==='havsa'){
       s+='#126 = [[#13 - #14] * 0.5] + [#22 / 2]   (HAVSA TARAMA OFFSET)\n';
-      if(op.tr==='b0')s+='#127 = [#15 + #6] / #17 (HAVSA PASO SAYISI B0)\n';
-      else s+='#128 = [#16 + #6] / #17 (HAVSA PASO SAYISI B180)\n';
+      if(op.havsaMod==='heliselKonik'){
+        s+='#129 = [[#23 - #14] * 0.5] + [#22 / 2]   (HAVSA DIP BITIS YARICAPI)\n';
+        s+='IF [#129 LT 0] THEN #129 = 0\n';
+        if(op.tr==='b0'){
+          s+='#127 = [#15 + #6] / #17 (HELISEL KONIK TUR SAYISI B0)\n';
+          s+='#135 = [#126 - #129] / #127 (TUR BASINA RADYAL DARALMA B0)\n';
+        }else{
+          s+='#128 = [#16 + #6] / #17 (HELISEL KONIK TUR SAYISI B180)\n';
+          s+='#134 = [#126 - #129] / #128 (TUR BASINA RADYAL DARALMA B180)\n';
+        }
+      }else{
+        if(op.tr==='b0')s+='#127 = [#15 + #6] / #17 (HAVSA PASO SAYISI B0)\n';
+        else s+='#128 = [#16 + #6] / #17 (HAVSA PASO SAYISI B180)\n';
+      }
     }
       if((op.hDiag||0)>0){
         s+='#2 = '+op.hDiag+'             (DIAGONAL)\n';
@@ -2796,7 +2814,7 @@ function hesapla(){
               var zbK=zR(rB0K,derV);
               s+='(--- '+(idx+1)+'. DELIK - STANDART G86'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X'+vx+' Y'+vy+' Z#116.\n';
-              s+='G98 G86 Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
+              s+='G98 G86 X'+vx+' Y'+vy+' Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -2835,7 +2853,7 @@ function hesapla(){
               var zbK=zR(rB0K,derV);
               s+='(--- '+(idx+1)+'. DELIK - STANDART G85'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X'+vx+' Y'+vy+' Z#116.\n';
-              s+='G98 G85 Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
+              s+='G98 G85 X'+vx+' Y'+vy+' Z'+zbK+' R'+rB0K+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -2891,26 +2909,58 @@ function hesapla(){
       var gListH=G;
       gListH.forEach(function(g,gi){
         var ri=G.indexOf(g);var vx=gVX(ri),vy=gVY(ri);
-        s+='(Delik '+(gi+1)+' B0 HAVSA)\n';
-        s+='#120 = ['+vx+' + #126]\n';
-        s+='#125 = #126\n';
-        s+='#123 = 0\n';
-        s+='G0 X['+vx+' + #126] Y'+vy+' Z#116.\n';
-        s+='G0 Z#6\n';
-        s+='N'+nNo+'\n';
-        s+='#123 = #123 + 1\n';
-        s+='G1 Z[#6 - #123 * #17] F'+op.ilr+'.\n';
-        s+='IF [#123 MOD 2 EQ 1] GOTO '+(nNo+50)+'\n';
-        s+='G2 I-#125 J0.\n';
-        s+='GOTO '+(nNo+60)+'\n';
-        s+='N'+(nNo+50)+'\n';
-        s+='G3 I-#125 J0.\n';
-        s+='N'+(nNo+60)+'\n';
-        s+='#120 = #120 - #17\n';
-        s+='#125 = #125 - #17\n';
-        s+='G0 X#120\n';
-        s+='IF [#123 LT #127] GOTO '+nNo+'\n';
-        s+='G0 Z#116.\n\n';
+        if(op.havsaMod==='heliselKonik'){
+          s+='(Delik '+(gi+1)+' B0 HELISEL KONIK HAVSA )\n';
+          s+='#121 = #126\n';
+          s+='#122 = #6\n';
+          s+='#123 = 0\n';
+          s+='G0 X['+vx+' + #126] Y'+vy+' Z#116.\n';
+          s+='G1 Z#6 F'+op.ilr+'.\n';
+          s+='N'+nNo+'\n';
+          s+='#123 = #123 + 1\n';
+          s+='(1. YARIM TUR 0->180 DERECE)\n';
+          s+='#122 = #122 - [#17 * 0.5]\n';
+          s+='IF [#122 LT -#15] THEN #122 = -#15\n';
+          s+='#139 = #121\n';
+          s+='#121 = #121 - [#135 * 0.5]\n';
+          s+='IF [#121 LT #129] THEN #121 = #129\n';
+          s+='#138 = [#139 + #121] * 0.5\n';
+          s+='G3 X['+vx+' - #121] Y'+vy+' Z#122 I-#138 J0. F'+op.ilr+'.\n';
+          s+='(2. YARIM TUR 180->360 DERECE)\n';
+          s+='#122 = #122 - [#17 * 0.5]\n';
+          s+='IF [#122 LT -#15] THEN #122 = -#15\n';
+          s+='#139 = #121\n';
+          s+='#121 = #121 - [#135 * 0.5]\n';
+          s+='IF [#121 LT #129] THEN #121 = #129\n';
+          s+='#138 = [#139 + #121] * 0.5\n';
+          s+='G3 X['+vx+' + #121] Y'+vy+' Z#122 I#138 J0. F'+op.ilr+'.\n';
+          s+='IF [#123 LT #127] GOTO '+nNo+'\n';
+          s+='(DIPTE TAM TUR TEMIZLEME)\n';
+          s+='G3 X['+vx+' + #121] Y'+vy+' I-#121 J0. F'+op.ilr+'.\n';
+          s+='G1 X'+vx+' Y'+vy+' F'+op.ilr+'.\n';
+          s+='G0 Z#116.\n\n';
+        }else{
+          s+='(Delik '+(gi+1)+' B0 HAVSA)\n';
+          s+='#120 = ['+vx+' + #126]\n';
+          s+='#125 = #126\n';
+          s+='#123 = 0\n';
+          s+='G0 X['+vx+' + #126] Y'+vy+' Z#116.\n';
+          s+='G0 Z#6\n';
+          s+='N'+nNo+'\n';
+          s+='#123 = #123 + 1\n';
+          s+='G1 Z[#6 - #123 * #17] F'+op.ilr+'.\n';
+          s+='IF [#123 MOD 2 EQ 1] GOTO '+(nNo+50)+'\n';
+          s+='G2 I-#125 J0.\n';
+          s+='GOTO '+(nNo+60)+'\n';
+          s+='N'+(nNo+50)+'\n';
+          s+='G3 I-#125 J0.\n';
+          s+='N'+(nNo+60)+'\n';
+          s+='#120 = #120 - #17\n';
+          s+='#125 = #125 - #17\n';
+          s+='G0 X#120\n';
+          s+='IF [#123 LT #127] GOTO '+nNo+'\n';
+          s+='G0 Z#116.\n\n';
+        }
         nNo+=100;
       });
       s+='M9\n';
@@ -3646,7 +3696,7 @@ function hesapla(){
               var zbK180=kd.zOff!==0?zR(rK180,derV):zR(r180(op),derV);
               s+='(--- B180 '+(idx+1)+'. DELIK - STANDART G86'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n';
-              s+='G98 G86 Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
+              s+='G98 G86 X[#103 - '+vx+'] Y'+vy+' Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -3685,7 +3735,7 @@ function hesapla(){
               var zbK180=kd.zOff!==0?zR(rK180,derV):zR(r180(op),derV);
               s+='(--- B180 '+(idx+1)+'. DELIK - STANDART G85'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
               s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n';
-              s+='G98 G85 Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
+              s+='G98 G85 X[#103 - '+vx+'] Y'+vy+' Z'+zbK180+' R'+rK180+' F'+op.ilr+'.\n';
               s+='G80\n\n';
             });
           });
@@ -3741,26 +3791,58 @@ function hesapla(){
       var gListH=G;
       gListH.forEach(function(g,gi){
         var ri=G.indexOf(g);var vx=gVX(ri),vy=gVY(ri);
-        s+='(Delik '+(gi+1)+' B180 HAVSA)\n';
-        s+='#120 = [#103 - '+vx+' - #126]\n';
-        s+='#125 = #126\n';
-        s+='#123 = 0\n';
-        s+='G0 X[#103 - '+vx+' - #126] Y'+vy+' Z#114.\n';
-        s+='G0 Z[#111 + #6]\n';
-        s+='N'+nNo+'\n';
-        s+='#123 = #123 + 1\n';
-        s+='G1 Z[#111 + #6 - #123 * #17] F'+op.ilr+'.\n';
-        s+='IF [#123 MOD 2 EQ 1] GOTO '+(nNo+50)+'\n';
-        s+='G2 I#125 J0.\n';
-        s+='GOTO '+(nNo+60)+'\n';
-        s+='N'+(nNo+50)+'\n';
-        s+='G3 I#125 J0.\n';
-        s+='N'+(nNo+60)+'\n';
-        s+='#120 = #120 + #17\n';
-        s+='#125 = #125 - #17\n';
-        s+='G0 X#120\n';
-        s+='IF [#123 LT #128] GOTO '+nNo+'\n';
-        s+='G0 Z#114.\n\n';
+        if(op.havsaMod==='heliselKonik'){
+          s+='(Delik '+(gi+1)+' B180 HELISEL KONIK HAVSA )\n';
+          s+='#121 = #126\n';
+          s+='#122 = [#111 + #6]\n';
+          s+='#123 = 0\n';
+          s+='G0 X[#103 - '+vx+' - #126] Y'+vy+' Z#114.\n';
+          s+='G1 Z[#111 + #6] F'+op.ilr+'.\n';
+          s+='N'+nNo+'\n';
+          s+='#123 = #123 + 1\n';
+          s+='(1. YARIM TUR 0->180 DERECE)\n';
+          s+='#122 = #122 - [#17 * 0.5]\n';
+          s+='IF [#122 LT [#111 - #16]] THEN #122 = [#111 - #16]\n';
+          s+='#139 = #121\n';
+          s+='#121 = #121 - [#134 * 0.5]\n';
+          s+='IF [#121 LT #129] THEN #121 = #129\n';
+          s+='#138 = [#139 + #121] * 0.5\n';
+          s+='G3 X[#103 - '+vx+' + #121] Y'+vy+' Z#122 I#138 J0. F'+op.ilr+'.\n';
+          s+='(2. YARIM TUR 180->360 DERECE)\n';
+          s+='#122 = #122 - [#17 * 0.5]\n';
+          s+='IF [#122 LT [#111 - #16]] THEN #122 = [#111 - #16]\n';
+          s+='#139 = #121\n';
+          s+='#121 = #121 - [#134 * 0.5]\n';
+          s+='IF [#121 LT #129] THEN #121 = #129\n';
+          s+='#138 = [#139 + #121] * 0.5\n';
+          s+='G3 X[#103 - '+vx+' - #121] Y'+vy+' Z#122 I-#138 J0. F'+op.ilr+'.\n';
+          s+='IF [#123 LT #128] GOTO '+nNo+'\n';
+          s+='(DIPTE TAM TUR TEMIZLEME)\n';
+          s+='G3 X[#103 - '+vx+' - #121] Y'+vy+' I#121 J0. F'+op.ilr+'.\n';
+          s+='G1 X[#103 - '+vx+'] Y'+vy+' F'+op.ilr+'.\n';
+          s+='G0 Z#114.\n\n';
+        }else{
+          s+='(Delik '+(gi+1)+' B180 HAVSA)\n';
+          s+='#120 = [#103 - '+vx+' - #126]\n';
+          s+='#125 = #126\n';
+          s+='#123 = 0\n';
+          s+='G0 X[#103 - '+vx+' - #126] Y'+vy+' Z#114.\n';
+          s+='G0 Z[#111 + #6]\n';
+          s+='N'+nNo+'\n';
+          s+='#123 = #123 + 1\n';
+          s+='G1 Z[#111 + #6 - #123 * #17] F'+op.ilr+'.\n';
+          s+='IF [#123 MOD 2 EQ 1] GOTO '+(nNo+50)+'\n';
+          s+='G2 I#125 J0.\n';
+          s+='GOTO '+(nNo+60)+'\n';
+          s+='N'+(nNo+50)+'\n';
+          s+='G3 I#125 J0.\n';
+          s+='N'+(nNo+60)+'\n';
+          s+='#120 = #120 + #17\n';
+          s+='#125 = #125 - #17\n';
+          s+='G0 X#120\n';
+          s+='IF [#123 LT #128] GOTO '+nNo+'\n';
+          s+='G0 Z#114.\n\n';
+        }
         nNo+=100;
       });
       s+='M9\n';
