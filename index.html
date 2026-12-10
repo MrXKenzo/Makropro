@@ -2429,7 +2429,7 @@ function hesapla(){
     var ek5d=op.ek5Diag||0,ek5y=op.ek5YF||0,ek6d=op.ek6Diag||0,ek6y=op.ek6YF||0;
     var g0=(op.grupId>0?G.find(function(g){return g.id===op.grupId;}):null)||G[0]||{b0d:89,b180d:106,b0c:79,b180c:79,b0zOff:0,b180zOff:0};
     var s='(HESAPLAR)\n';
-    s+='#1 = #999              (#999 = ABSOLUTE Z)\n';
+    s+='#1 = #999              (ABSOLUTE Z)\n';
     // #3 Y FARKI - delik grubu varsa grup yazar
     // #3 Y FARKI - her operasyon kendi bölümünden alır
     // Ek delik Y farklarını #3'ün altına yaz
@@ -2659,7 +2659,7 @@ function hesapla(){
       if(op.tip==='tarama'||op.tip==='helikal'){
         var capV=gi===0?12:144+gi;
         var capDeg=op.tr==='b0'?g.b0c:g.b180c;
-        s+='#'+capV+' = '+capDeg+'           (DELIK '+(gi+1)+' CAPI - duzenlenebilir)\n';
+        s+='#'+capV+' = '+capDeg+'           (DELIK '+(gi+1)+' CAPI)\n';
       }
       // Her delik icin kendi blogunda derinlik degiskeni ata (Delik 1: #4/#5, Delik 2+: #152+)
       if(op.tip!=='havsa'){
