@@ -2430,7 +2430,7 @@ function hesapla(){
     var ek5d=op.ek5Diag||0,ek5y=op.ek5YF||0,ek6d=op.ek6Diag||0,ek6y=op.ek6YF||0;
     var g0=(op.grupId>0?G.find(function(g){return g.id===op.grupId;}):null)||G[0]||{b0d:89,b180d:106,b0c:79,b180c:79,b0zOff:0,b180zOff:0};
     var s='(HESAPLAR)\n';
-    s+='#1 = #999              (ABSOLUTE Z)\n';
+    if(op.tr==='b180')s+='#1 = #999              (ABSOLUTE Z)\n';
     // #3 Y FARKI - delik grubu varsa grup yazar
     // #3 Y FARKI - her operasyon kendi bölümünden alır
     // Ek delik Y farklarını #3'ün altına yaz
