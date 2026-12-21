@@ -2450,9 +2450,9 @@ function hesapla(){
       var ytTkCap=parseFloat(op.ytTkCap)||parseFloat(v.v11)||64;
       var ytXFazla=op.ytXFazla!=null?parseFloat(op.ytXFazla):50;
       var ytPaso=parseFloat(op.ytPaso)||1;
-      s+='#157 = '+fm(ytXFazla)+'             (YT FAZLALIK PAYI - HAT BOYU BASA VE SONA)\n';
-      s+='#177 = '+fm(ytTkCap/2)+'             (TAKIM YARICAPI - YUZEYE DIK OFSET)\n';
-      s+='#161 = '+fm(ytPaso)+'             (YT Z PASO MIKTARI)\n';
+      s+='#157 = '+fm(ytXFazla)+'             (FAZLALIK PAYI)\n';
+      s+='#177 = '+fm(ytTkCap/2)+'             (TAKIM YARICAPI)\n';
+      s+='#161 = '+fm(ytPaso)+'             (PASO MIKTARI)\n';
     }
     if(op.tr==='b180')s+='#10 = '+v.v10+'            (PARCA GENISLIGI)\n';
     if(op.tip==='tarama'||op.tip==='helikal')s+='#11 = '+(op.tCap||(op.tip==='helikal'&&op.hkTkCap)||v.v11)+'           (TAKIM CAPI)\n';
