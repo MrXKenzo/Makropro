@@ -2446,6 +2446,14 @@ function hesapla(){
     if(op.tip==='helikal')s+='#7 = '+(op.hkPas||2)+'               (HELIS PASO)\n';
     if(op.tip!=='havsa')s+='#8 = '+((g0&&g0.v8!=null)?g0.v8:(op.v8!=null?op.v8:v.v8))+'              (DELTA +)\n';
     if(op.tip!=='havsa')s+='#9 = '+((g0&&g0.v9!=null)?g0.v9:(op.v9!=null?op.v9:v.v9))+'              (DELTA -)\n';
+    if(op.tip==='yuzeyTarama'){
+      var ytTkCap=parseFloat(op.ytTkCap)||parseFloat(v.v11)||64;
+      var ytXFazla=op.ytXFazla!=null?parseFloat(op.ytXFazla):50;
+      var ytPaso=parseFloat(op.ytPaso)||1;
+      s+='#157 = '+fm(ytXFazla)+'             (YT FAZLALIK PAYI - HAT BOYU BASA VE SONA)\n';
+      s+='#177 = '+fm(ytTkCap/2)+'             (TAKIM YARICAPI - YUZEYE DIK OFSET)\n';
+      s+='#161 = '+fm(ytPaso)+'             (YT Z PASO MIKTARI)\n';
+    }
     if(op.tr==='b180')s+='#10 = '+v.v10+'            (PARCA GENISLIGI)\n';
     if(op.tip==='tarama'||op.tip==='helikal')s+='#11 = '+(op.tCap||(op.tip==='helikal'&&op.hkTkCap)||v.v11)+'           (TAKIM CAPI)\n';
     if(op.tip==='havsa'){
@@ -2620,8 +2628,6 @@ function hesapla(){
       s+='#179 = '+fm(diag2)+'            (YT BITIS DIAGONAL)\n';
       s+='#118 = '+fm(yf2)+'              (YT BITIS Y FARKI)\n';
       s+='#129 = SQRT[[#179 * #179] - [#118 * #118]]  (YT BITIS X)\n';
-      s+='#157 = '+fm(xFazla)+'             (YT FAZLALIK PAYI - HAT BOYU BASA VE SONA)\n';
-      s+='#177 = '+fm(takimR)+'             (TAKIM YARICAPI - YUZEYE DIK OFSET)\n';
       s+='#113 = SQRT[[[#129 - #176] * [#129 - #176]] + [[#118 - #175] * [#118 - #175]]]  (YT HAT UZUNLUGU)\n';
       s+='#145 = [#129 - #176] / #113  (YT HAT BIRIM X)\n';
       s+='#146 = [#118 - #175] / #113  (YT HAT BIRIM Y)\n';
@@ -5771,7 +5777,6 @@ function yuzeyTaramaKod(op,v,taraf){
 
   s+='(YUZEY TARAMA G1 SAGA-SOLA - '+taraf.toUpperCase()+')\n';
   s+='(BasDiag:'+fm(diag1)+' BasYFark:'+fm(yf1)+' BitDiag:'+fm(diag2)+' BitYFark:'+fm(yf2)+' XFazla:'+fm(xFazla)+' TkCap:'+fm(tkCap)+' Z:'+fm(toplamDer)+'mm Paso:'+fm(paso)+'mm)\n';
-  s+='#161 = '+fm(paso)+'             (YT Z PASO MIKTARI)\n';
   s+='G0 X'+xBas+' Y#154 '+guvenli+'\n\n';
 
   ytKademeList.forEach(function(kd, ki){
