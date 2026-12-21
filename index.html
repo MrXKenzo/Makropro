@@ -2444,8 +2444,8 @@ function hesapla(){
     // #6 artık op.zOff'tan yazılıyor
     if(op.tip==='tarama')s+='#7 = '+(op.tPaso||v.v7)+'               (PASO)\n';
     if(op.tip==='helikal')s+='#7 = '+(op.hkPas||2)+'               (HELIS PASO)\n';
-    if(op.tip!=='havsa')s+='#8 = '+((g0&&g0.v8!=null)?g0.v8:(op.v8!=null?op.v8:v.v8))+'              (B0 DELTA +)\n';
-    if(op.tip!=='havsa')s+='#9 = '+((g0&&g0.v9!=null)?g0.v9:(op.v9!=null?op.v9:v.v9))+'              (B0 DELTA -)\n';
+    if(op.tip!=='havsa')s+='#8 = '+((g0&&g0.v8!=null)?g0.v8:(op.v8!=null?op.v8:v.v8))+'              (DELTA +)\n';
+    if(op.tip!=='havsa')s+='#9 = '+((g0&&g0.v9!=null)?g0.v9:(op.v9!=null?op.v9:v.v9))+'              (DELTA -)\n';
     if(op.tr==='b180')s+='#10 = '+v.v10+'            (PARCA GENISLIGI)\n';
     if(op.tip==='tarama'||op.tip==='helikal')s+='#11 = '+(op.tCap||(op.tip==='helikal'&&op.hkTkCap)||v.v11)+'           (TAKIM CAPI)\n';
     if(op.tip==='havsa'){
