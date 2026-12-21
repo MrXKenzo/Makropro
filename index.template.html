@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CNC Makro Pro v10</title>
+<meta name="description" content="Challenger HBM CNC Makro Program Üretici">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CNC Makro">
+<link rel="manifest" id="pwa-manifest-link">
+<link rel="apple-touch-icon" id="pwa-apple-icon">
+<link rel="icon" type="image/png" id="pwa-favicon">
+<script>@@head@@</script>
+
+<style>@@style@@</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-icon">⚙️</div>
+    <div>
+      <div class="logo-text">CNC<span>MAKRO</span> <span class="logo-ver">V10</span></div>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" id="pwaBtn" style="display:none" onclick="pwaKur()">📲 <span>Kur</span></button>
+    <button class="hbtn" onclick="showM('mk');renderPL()">💾 <span>Kaydet</span></button>
+    <button class="hbtn" onclick="showM('my');renderYL()">📂 <span>Yükle</span></button>
+    <button class="hbtn" onclick="lsTemizle()" style="background:#ff444422;color:#ff4444;border-color:#ff4444">🗑️ Sıfırla</button>
+    <button class="hbtn grn" onclick="jsonExport()">⬇️ <span>JSON</span></button>
+    <button class="hbtn" onclick="document.getElementById('jsonImportFile').click()">⬆️ <span>İçe Aktar</span></button>
+    <input type="file" id="jsonImportFile" accept=".json" style="display:none" onchange="jsonImport(this)">
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab on" onclick="goTab(0)">🏭 Makina</div>
+  <div class="tab" onclick="goTab(1)">📐 Değişkenler</div>
+  <div class="tab" onclick="goTab(2)">🔄 Operasyon</div>
+  <div class="tab" onclick="goTab(3)">📄 Program</div>
+  <div class="tab" onclick="goTab(4)">🎯 Simülasyon</div>
+  <div class="tab" onclick="goTab(5)">📐 DXF</div>
+  <div class="tab" onclick="goTab(6)">🕐 Geçmiş</div>
+  <div class="tab" onclick="goTab(7)">🧊 3D Seçici</div>
+  <div class="tab" onclick="goTab(8)">💾 Kayıtlar</div>
+</div>
+
+<!-- ===== PAGE 0: MAKİNA ===== -->
+<div class="pg on" id="pg0">
+<div class="stats">
+  <div class="stat"><div class="stat-val" id="st-op">0</div><div class="stat-lbl">Operasyon</div></div>
+  <div class="stat"><div class="stat-val" id="st-grp">0</div><div class="stat-lbl">Delik Grubu</div></div>
+  <div class="stat"><div class="stat-val" id="st-tk">0</div><div class="stat-lbl">Takım</div></div>
+</div>
+<div class="card">
+  <div class="ctit">🏭 MAKİNA PROFİLİ</div>
+  <div class="row"><label>Makina Adı</label><input type="text" id="mAd" value="CHALLENGER HBM" oninput="updateStats()"></div>
+  <div class="row"><label>Program No (O)</label><input type="number" id="mNo" value="1" min="1"></div>
+  <div class="row"><label>Parça Notu</label><input type="text" id="mNot" placeholder="SOL KAPAK"></div>
+  <div class="row"><label>Makina Z Sıfırı</label><input type="number" id="mZ" value="1247" step="0.001"></div>
+  <div class="row"><label>Makina X Sıfırı</label><input type="number" id="mX" value="1515.800" step="0.001"></div>
+  <div class="row"><label>Tezgah Markası</label>
+    <select id="mMarka">
+      <option value="microcut" selected>Microcut (Makina Sıfırı + G54)</option>
+      <option value="doosan">Doosan (Direkt G54)</option>
+    </select>
+  </div>
+  <div class="sep"></div>
+  <div class="lbl">⚙️ PROGRAM SEÇENEKLERİ</div>
+  <div class="row"><label>Makina Tipi</label>
+    <select id="mTip" onchange="mTipDegis()" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="yatay">Yatay İşleme (HBM)</option>
+      <option value="dik">Dik İşleme (VMC)</option>
+    </select>
+  </div>
+  <div class="row" id="nSatirRow" style="display:none"><label>N Satır Numarası</label>
+    <select id="mNSatir" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="10">N10, N20, N30...</option>
+      <option value="5">N5, N10, N15...</option>
+      <option value="1">N1, N2, N3...</option>
+    </select>
+  </div>
+  <div class="row" style="display:none"><label>Satır Sonu Noktalı Virgül</label>
+    <select id="mNokVir" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="0">Kapalı (Yatay)</option>
+      <option value="1">Açık (;)</option>
+    </select>
+  </div>
+  <div class="row" style="display:none" id="w0row"><label>W Ekseni</label>
+    <select id="mW0" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="0">Yok</option>
+      <option value="1">W0. Ekle (G0 G90 satırına)</option>
+    </select>
+  </div>
+  <div class="btn-row">
+    <div class="row" style="margin-bottom:8px">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85em">
+      <input type="checkbox" id="hesapSadeceBasta" onchange="if(typeof render==='function')render()" style="width:15px;height:15px;cursor:pointer">
+      <span>Hesaplar sadece programa başında (tek seferlik)</span>
+    </label>
+  </div>
+  <button class="btn o sm" onclick="makinaKaydet()">💾 Makina Kaydet</button>
+    <button class="btn o sm" onclick="showM('mm');renderML()">📂 Makina Yükle</button>
+  </div>
+</div>
+<div class="card">
+  <div class="ctit" style="display:flex;align-items:center;justify-content:space-between">
+    <span>⚡ ŞABLON SEÇ</span>
+    <button class="btn sm" onclick="sablonYonetimAc()" style="font-size:0.7em;padding:3px 8px">✏️ Düzenle</button>
+  </div>
+  <div id="sablonListesi"></div>
+</div>
+
+<!-- ŞABLON YÖNETİM MODALI -->
+<div id="sablonModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;overflow-y:auto;padding:12px">
+  <div style="background:#0d1520;border:1px solid #1a3050;border-radius:10px;padding:14px;max-width:500px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:0.85em;color:#4a8ece;letter-spacing:1px">✏️ ŞABLON YÖNETİMİ</div>
+      <button class="btn" onclick="sablonModalKapat()" style="padding:2px 8px">✕</button>
+    </div>
+    <div id="sablonYonetimListe" style="margin-bottom:12px"></div>
+    <div style="border-top:1px solid #1a3050;padding-top:12px">
+      <div style="font-size:0.72em;color:#3a6090;margin-bottom:8px;letter-spacing:0.5px">➕ YENİ ŞABLON</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="yeniSablonAd" placeholder="Şablon adı..." style="flex:1;background:#0a1220;border:1px solid #1a3050;color:#8ab0d0;padding:6px 10px;border-radius:5px;font-size:0.75em;font-family:inherit">
+        <input id="yeniSablonIkon" placeholder="📋" style="width:48px;background:#0a1220;border:1px solid #1a3050;color:#8ab0d0;padding:6px;border-radius:5px;font-size:0.85em;text-align:center">
+      </div>
+      <div id="yeniSablonOplar" style="margin-bottom:8px"></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm" onclick="yeniSablonOpEkle()" style="font-size:0.7em">+ Operasyon Ekle</button>
+        <button class="btn grn sm" onclick="yeniSablonKaydet()" style="font-size:0.7em;margin-left:auto">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PAGE 1: DEĞİŞKENLER ===== -->
+<div class="pg" id="pg1">
+<div class="card">
+  <div class="ctit">📐 KULLANICI DEĞİŞKENLERİ <span class="ctit-badge">#1-#19</span></div>
+
+  <!-- TEMEL ÖLÇÜLER - her zaman açık -->
+  <div class="det-group det-temel open" onclick="detToggle(this)">
+    <div class="det-header">📍 TEMEL ÖLÇÜLER</div><div class="det-body">
+    <div class="row2" style="margin-top:6px">
+      <div class="rf" style="display:flex;align-items:center;gap:8px;padding-top:4px">
+        <input type="checkbox" id="yKalici" style="width:18px;height:18px;cursor:pointer" onchange="otoKaydet()">
+        <label for="yKalici" style="cursor:pointer;font-size:0.85em">Y farkını kalıcı yaz (#998) </label>
+      </div>
+      <div class="rf"><label>#10 — Parça Genişliği</label><input type="number" id="v10" value="504" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>#116 — Güvenli Düzlem</label><input type="number" id="v116" value="600" step="1"></div>
+      
+    </div>
+
+    <input type="hidden" id="v2" value="467">
+    <input type="hidden" id="v3" value="0">
+    <div id="grupYF23" class="row2" style="display:none">
+      <div class="rf"><label>#23 — Grup3 Y Farkı</label><input type="number" id="v23" value="0" step="0.001"></div>
+      <div class="rf"><label>#24 — Grup4 Y Farkı</label><input type="number" id="v24" value="0" step="0.001"></div>
+    </div>
+    <div id="grupYF25" class="row2" style="display:none">
+      <div class="rf"><label>#25 — Grup5 Y Farkı</label><input type="number" id="v25" value="0" step="0.001"></div>
+    </div>
+  </div></div>
+  <div class="sep"></div>
+
+  <input type="hidden" id="v11" value="64">
+  <input type="hidden" id="v7" value="1">
+
+  <input type="hidden" id="v8" value="10">
+  <input type="hidden" id="v9" value="10">
+  <input type="hidden" id="vEmn" value="2">
+  <input type="hidden" id="v18" value="10">
+  <input type="hidden" id="v19" value="10">
+
+  <!-- EK DELİKLER - kapalı -->
+  <div class="det-group det-ekdelik" style="display:none" onclick="detToggle(this)">
+    <div class="det-header">➕ EK DELİK KOORDİNATLARI</div><div class="det-body">
+    <div style="font-size:0.75em;color:var(--tx3);padding:4px 0 8px">Ek delik kullanılmıyorsa bu bölümü açmaya gerek yok.</div>
+    <div class="row2">
+      <div class="rf"><label>#26 — Ek Del.1 Diagonal</label><input type="number" id="v26" value="0" step="0.001"></div>
+      <div class="rf"><label>#36 — Ek Del.1 Y Farkı</label><input type="number" id="v36" value="0" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>#27 — Ek Del.2 Diagonal</label><input type="number" id="v27" value="0" step="0.001"></div>
+      <div class="rf"><label>#37 — Ek Del.2 Y Farkı</label><input type="number" id="v37" value="0" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>#28 — Ek Del.3 Diagonal</label><input type="number" id="v28" value="0" step="0.001"></div>
+      <div class="rf"><label>#38 — Ek Del.3 Y Farkı</label><input type="number" id="v38" value="0" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>#29 — Ek Del.4 Diagonal</label><input type="number" id="v29" value="0" step="0.001"></div>
+      <div class="rf"><label>#39 — Ek Del.4 Y Farkı</label><input type="number" id="v39" value="0" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>#40 — Ek Del.5 Diagonal</label><input type="number" id="v40" value="0" step="0.001"></div>
+      <div class="rf"><label>#41 — Ek Del.5 Y Farkı</label><input type="number" id="v41" value="0" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>#42 — Ek Del.6 Diagonal</label><input type="number" id="v42" value="0" step="0.001"></div>
+      <div class="rf"><label>#43 — Ek Del.6 Y Farkı</label><input type="number" id="v43" value="0" step="0.001"></div>
+    </div>
+  </div></div>
+  <div class="sep"></div>
+
+  <!-- HAVŞA - kapalı -->
+    <input type="hidden" id="v13" value="106">
+  <input type="hidden" id="v14" value="35">
+  <input type="hidden" id="v15" value="18">
+  <input type="hidden" id="v16" value="18">
+  <input type="hidden" id="v17" value="0.4">
+  <input type="hidden" id="v21" value="5">
+</div>
+
+<div class="card">
+  <div class="ctit">📊 HESAPLANAN DEĞERLER</div>
+  <button class="btn sm" style="width:100%;margin-bottom:10px" onclick="onHesapla()">🔢 Hesapla</button>
+  <div id="hres" style="min-height:0;transition:all 0.3s"></div>
+</div>
+</div>
+
+<!-- ===== PAGE 2: DELİKLER ===== -->
+<div class="pg" id="pg2">
+<div class="card">
+  <div class="ctit">🔄 OPERASYONLAR</div>
+  <div id="oplist"></div>
+  <div style="display:flex;gap:6px;margin-top:8px">
+    <select id="yeniTip" style="flex:1;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:5px 8px">
+      <option value="tarama">Tarama</option>
+      <option value="kaba">Kaba (G86)</option>
+      <option value="final">Final (G86)</option>
+      <option value="rayba">Rayba (G85)</option>
+      <option value="matkap">Matkap (G83)</option>
+      <option value="udrill">U-Drill (G83)</option>
+      <option value="helikal">Helisel Delik (G2/G3+Z)</option>
+      <option value="dis">Diş (G84/G74)</option>
+      <option value="diskalemi">Diş Kalemi</option>
+      <option value="havsa">Havşa</option>
+      <option value="yarimC">Yarım Delik C</option>
+      <option value="yarimU">Yarım Delik U</option>
+      <option value="yuzeyTarama">Yüzey Tarama (G1 Sağa-Sola)</option>
+      <option value="egimli">Eğimli Yüzey Zikzak Tarama</option>
+      <option value="agizBicagi">Ağız Bıçağı Tarama</option>
+      <option value="pocket">Cep Frezeleme</option>
+      <option value="kontur">Kontur Frezeleme</option>
+    </select>
+    <select id="yeniTr" style="width:80px;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:5px 8px">
+      <option value="b0">B0</option><option value="b180">B180</option>
+    </select>
+  </div>
+  <button class="btn g" style="width:100%;margin-top:8px;padding:10px" onclick="opEkle()">+ Operasyon Ekle</button>
+  <button class="btn g" style="width:100%;margin-top:6px;padding:12px;font-size:1em;background:#16a34a" onclick="hesapla()">🔢 Program Oluştur</button>
+  <div id="hatalist"></div>
+</div>
+</div>
+
+<div class="pg" id="pg3"></div>
+
+<div class="pg" id="pg4">
+<div class="card">
+  <div class="ctit">📄 PROGRAM ÇIKTISI
+    <span style="margin-left:auto;display:flex;gap:5px">
+      <button class="btn o sm" id="editorToggleBtn" onclick="editorToggle()">✏️ Düzenle</button>
+      <button class="btn g sm" onclick="tapIndir()">💾 .TAP</button>
+      <button class="btn sm" onclick="progDogrula()" style="background:#f59e0b;color:#000">✔️ Doğrula</button>
+    </span>
+  </div>
+  <div id="progStats" style="display:none">
+    <div class="stats" style="margin-bottom:10px">
+      <div class="stat"><div class="stat-val" id="ps-satir">-</div><div class="stat-lbl">Satır</div></div>
+      <div class="stat"><div class="stat-val" id="ps-tk">-</div><div class="stat-lbl">T Değişim</div></div>
+      <div class="stat"><div class="stat-val" id="ps-sure">-</div><div class="stat-lbl">~Süre (dk)</div></div>
+    </div>
+  </div>
+  <div id="dogrulamaPanel" style="display:none;margin-bottom:10px"></div>
+  <div class="prog" id="progout" style="display:block">Önce program oluşturun...</div>
+  <textarea id="progEditor" style="display:none;width:100%;min-height:420px;background:#000;border:1px solid var(--bd);border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:0.67em;color:#00ff88;line-height:1.6;resize:vertical;outline:none;white-space:pre" spellcheck="false" oninput="sonProg=this.value"></textarea>
+  <div class="btn-row" style="margin-top:10px">
+    <button class="btn" onclick="kopyala()">📋 Kopyala</button>
+    
+  </div>
+  <div class="btn-row" style="margin-top:6px">
+    <button class="btn o" onclick="gecEkle()">💾 Geçmişe Ekle</button>
+    <button class="btn o" onclick="tamEkran()" id="tamEkranBtn">⛶ Tam Ekran</button>
+  </div>
+</div>
+<div class="card" id="validatorCard" style="display:none">
+  <div class="ctit">✅ G-KOD VALİDATOR</div>
+  <div id="validatorOut"></div>
+</div>
+</div>
+
+<!-- ===== PAGE 5: SİMÜLASYON ===== -->
+<div class="pg" id="pg5">
+<div class="card">
+  <div class="ctit">🎯 HESAP DETAYLARI</div>
+  <div class="row2" style="margin-bottom:8px"><div class="rf"><label>#999 Absolute Z</label><input type="number" id="simV999" value="" step="0.001" placeholder="Makina Z değeri" oninput="var e=document.getElementById('v999');if(e)e.value=this.value;renderSim()"></div><div class="rf"><label>#10 Parça Genişliği</label><input type="number" id="simV10" value="" step="0.1" placeholder="Parça genişliği" oninput="document.getElementById('v10').value=this.value;renderSim()"></div></div>
+  <div id="simlist"><div class="info">Önce Operasyon sekmesinden program oluşturun.</div></div>
+</div>
+
+</div>
+
+<!-- ===== PAGE 6: DXF ===== -->
+<div class="pg" id="pg6">
+
+<!-- ALT SEKMELER -->
+<div class="ctabs" style="margin-bottom:10px">
+  <div class="ctab on" onclick="dxfTab(0)" id="dtab0">📐 Delik Okuma</div>
+  <div class="ctab" onclick="dxfTab(1)" id="dtab1">🟦 Yüzey Tarama</div>
+</div>
+
+<!-- ===== DXF PANE 0: DELİK OKUMA ===== -->
+<div id="dxfPane0">
+<div class="card">
+  <div class="ctit">📐 DXF DOSYASI</div>
+  <label style="display:block;width:100%;padding:20px;background:var(--bg3);border:2px dashed var(--bd);border-radius:8px;text-align:center;cursor:pointer;color:var(--tx2);font-size:0.85em;margin-bottom:10px;transition:all .2s" id="dxfDropLbl">
+    📁 DXF Dosyası Seç veya Sürükle
+    <input type="file" id="dxfinput" accept=".dxf,.stp,.step,.STP,.STEP" style="display:none" onchange="dxfOku(this)">
+  </label>
+  <div class="row2">
+    <div class="rf"><label>Referans X (iş sıfırı)</label><input type="number" id="dxfX" value="0" step="0.001"></div>
+    <div class="rf"><label>Referans Y (iş sıfırı)</label><input type="number" id="dxfY" value="0" step="0.001"></div>
+  </div>
+  <div class="row2">
+    <div class="rf"><label>Min Çap Filtresi (mm)</label><input type="number" id="dxfMinCap" value="0" step="0.1" min="0"></div>
+    <div class="rf"><label>Max Çap Filtresi (mm)</label><input type="number" id="dxfMaxCap" value="9999" step="0.1"></div>
+  </div>
+  <button class="btn o sm" onclick="dxfFiltrele()" style="width:100%;margin-top:4px">🔍 Filtrele / Yenile</button>
+</div>
+
+<!-- CANVAS ÖNİZLEME -->
+<div class="card" id="dxfPreviewCard" style="display:none">
+  <div class="ctit">👁 GÖRSELÖNİZLEME
+    <span style="margin-left:auto;display:flex;gap:6px">
+      <button class="btn o sm" onclick="dxfTumSec()">Tümünü Seç</button>
+      <button class="btn o sm" onclick="dxfSecimTemizle()">Temizle</button>
+    </span>
+  </div>
+  <div class="info">Dairelere tıkla veya sürükle-alan seç. Yeşil = seçili.</div>
+
+  <!-- MOD BUTONLARI -->
+  <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+    <button class="btn sm" id="dxfModTikla" onclick="dxfSetMod('tikla')" style="background:var(--ac);color:#000">👆 Tıkla</button>
+    <button class="btn o sm" id="dxfModRect" onclick="dxfSetMod('rect')">⬜ Alan Seç</button>
+    <button class="btn o sm" id="dxfModLasso" onclick="dxfSetMod('lasso')">🔷 Lasso</button>
+  </div>
+
+  <div style="position:relative;width:100%">
+    <canvas id="dxfCanvas" style="width:100%;border-radius:8px;border:1px solid var(--bd);background:#000;cursor:crosshair;display:block;touch-action:none"></canvas>
+    <!-- zoom/pan butonları -->
+    <div style="position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:3px">
+      <button class="btn sm" onclick="dxfZoom(1.2)" style="width:28px;height:28px;padding:0;font-size:1em">+</button>
+      <button class="btn sm" onclick="dxfZoom(0.83)" style="width:28px;height:28px;padding:0;font-size:1em">−</button>
+      <button class="btn o sm" onclick="dxfFitView()" style="width:28px;height:28px;padding:0;font-size:0.7em">⊡</button>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78em;color:var(--tx2)">
+    <span id="dxfInfoTxt">—</span>
+    <span id="dxfSecCount" style="color:var(--ac3);font-weight:700">0 seçili</span>
+  </div>
+</div>
+
+<!-- BUTONLAR -->
+<div id="dxfAksiyonlar" style="display:none">
+  <div class="btn-row" style="margin-bottom:6px">
+    <button class="btn g" onclick="dxfSecilenEkle()">✅ Seçilenleri Ekle</button>
+    <button class="btn" onclick="dxfHepsiniEkle()">+ Hepsini Ekle</button>
+  </div>
+  <div class="btn-row" style="margin-bottom:6px">
+    <button class="btn" onclick="dxfB0Sec()" style="border-color:#2a5090;color:#4a8ece">🔵 B0 olarak işaretle</button>
+    <button class="btn" onclick="dxfB180Sec()" style="border-color:#804020;color:#cc6600">🟠 B180 olarak işaretle</button>
+    <button class="btn g" onclick="dxfGruplaEkle()" style="margin-top:4px">⚡ B0+B180 Grupla ve Ekle</button>
+  </div>
+  <div id="dxfEslestirInfo" style="font-size:0.72em;color:#3a6080;padding:4px 0;display:none">
+    🔵 B0: <span id="dxfB0Sayi">0</span> delik &nbsp; 🟠 B180: <span id="dxfB180Sayi">0</span> delik
+  </div>
+  <div id="dxfListeKart"></div>
+</div>
+</div><!-- /dxfPane0 -->
+
+<!-- ===== DXF PANE 1: YÜZEY TARAMA ===== -->
+<div id="dxfPane1" style="display:none">
+<div class="card">
+  <div class="ctit">🟦 YÜZEY TARAMA G-KOD ÜRETİCİ</div>
+  <div class="info">Düz yüzey tarama — freze X ekseninde ileri-geri giderek alanı talar.</div>
+
+  <!-- MOD SEÇİM -->
+  <div class="lbl">📐 ALAN TANIM YÖNTEMİ</div>
+  <div class="ctabs" style="margin-bottom:10px">
+    <div class="ctab on" onclick="taramaTab(0)" id="ttab0">📝 Manuel</div>
+    <div class="ctab" onclick="taramaTab(1)" id="ttab1">📐 DXF'ten Dikdörtgen</div>
+    <div class="ctab" onclick="taramaTab(2)" id="ttab2">🔷 DXF'ten Çokgen</div>
+  </div>
+
+  <!-- MANUEL -->
+  <div id="taramaPane0">
+    <div class="row2">
+      <div class="rf"><label>X Min (mm)</label><input type="number" id="txMin" value="0" step="0.001"></div>
+      <div class="rf"><label>X Max (mm)</label><input type="number" id="txMax" value="200" step="0.001"></div>
+    </div>
+    <div class="row2">
+      <div class="rf"><label>Y Min (mm)</label><input type="number" id="tyMin" value="0" step="0.001"></div>
+      <div class="rf"><label>Y Max (mm)</label><input type="number" id="tyMax" value="150" step="0.001"></div>
+    </div>
+  </div>
+
+  <!-- DXF DİKDÖRTGEN -->
+  <div id="taramaPane1" style="display:none">
+    <div class="info">DXF sekmesinde dosya yükleyin, sonra canvas üzerinde 2 köşeye tıklayın.</div>
+    <div style="position:relative;width:100%">
+      <canvas id="taramaCanvas" style="width:100%;border-radius:8px;border:1px solid var(--bd);background:#000;cursor:crosshair;display:block" height="240"></canvas>
+    </div>
+    <div id="taramaRectInfo" class="info" style="margin-top:6px">İlk köşeye tıklayın...</div>
+    <button class="btn o sm" onclick="taramaRectTemizle()" style="width:100%;margin-top:6px">🔄 Sıfırla</button>
+  </div>
+
+  <!-- LASSO ÇOKGEN -->
+  <div id="taramaPane2" style="display:none">
+    <div class="info">Canvas üzerinde tıklayarak çokgen çizin. Çift tıkla kapat.</div>
+    <div style="position:relative;width:100%">
+      <canvas id="lassoCanvas" style="width:100%;border-radius:8px;border:1px solid var(--bd);background:#000;cursor:crosshair;display:block" height="240"></canvas>
+    </div>
+    <div id="lassoInfo" class="info" style="margin-top:6px">Tıklayarak başlayın. Çift tıkla kapatın.</div>
+    <button class="btn o sm" onclick="lassoTemizle()" style="width:100%;margin-top:6px">🔄 Sıfırla</button>
+  </div>
+
+  <div class="sep"></div>
+  <div class="lbl">⚙️ TARAMA PARAMETRELERİ</div>
+  <div class="row2">
+    <div class="rf"><label>Takım No (T)</label><input type="number" id="trTakım" value="1" min="1"></div>
+    <div class="rf"><label>Takım Çapı (mm)</label><input type="number" id="trCap" value="63" step="0.1" min="1" oninput="trHesapla()"></div>
+  </div>
+  <div class="row2">
+    <div class="rf"><label>Paso (Y adımı, mm)</label><input type="number" id="trPaso" value="50" step="0.1" min="0.1" oninput="trHesapla()"></div>
+    <div class="rf"><label>Talaş Derinliği Z (mm)</label><input type="number" id="trZ" value="0.5" step="0.01"></div>
+  </div>
+  <div class="row2">
+    <div class="rf"><label>Z Güvenli Yükseklik</label><input type="number" id="trZGv" value="50" step="1"></div>
+    <div class="rf"><label>Z Başlangıç (R)</label><input type="number" id="trZR" value="2" step="0.1"></div>
+  </div>
+  <div class="row2">
+    <div class="rf"><label>Devir S (rpm)</label><input type="number" id="trDev" value="800" step="10"></div>
+    <div class="rf"><label>İlerleme F (mm/dak)</label><input type="number" id="trIlr" value="500" step="10"></div>
+  </div>
+  <div class="row2">
+    <div class="rf"><label>Konumlama F</label><input type="number" id="trFRapid" value="3000" step="100"></div>
+    <div class="rf"><label>Coolant</label>
+      <select id="trCool"><option value="M8">M8 - Soğutma</option><option value="M7">M7 - Sis</option><option value="">Kapalı</option></select>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="rf"><label>Program No (O)</label><input type="number" id="trONo" value="2" min="1"></div>
+    <div class="rf"><label>Başlama Köşesi</label>
+      <select id="trKose"><option value="00">Sol-Alt → Sağ</option><option value="10">Sağ-Alt → Sol</option><option value="01">Sol-Üst → Sağ</option><option value="11">Sağ-Üst → Sol</option></select>
+    </div>
+  </div>
+
+  <!-- BİLGİ KUTUSU -->
+  <div id="trBilgi" style="background:var(--bg4);border-radius:8px;padding:10px;margin:10px 0;font-size:0.78em;display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="trBilgiIc"></div>
+  </div>
+
+  <!-- ÖNIZLEME CANVAS -->
+  <div class="lbl">🖼 ÖNİZLEME</div>
+  <canvas id="trPrevCanvas" style="width:100%;border-radius:8px;border:1px solid var(--bd);background:#000;display:block" height="200"></canvas>
+
+  <div class="btn-row" style="margin-top:10px">
+    <button class="btn g" onclick="taramaGkod()">⚡ G-Kod Oluştur</button>
+    <button class="btn o" onclick="trHesapla()">🔢 Hesapla</button>
+  </div>
+</div>
+
+<!-- TARAMA ÇIKTI -->
+<div class="card" id="taramaProgKart" style="display:none">
+  <div class="ctit">📄 YÜZEY TARAMA PROGRAMI</div>
+  <div class="stats" style="margin-bottom:10px">
+    <div class="stat"><div class="stat-val" id="tr-sat">-</div><div class="stat-lbl">Satır</div></div>
+    <div class="stat"><div class="stat-val" id="tr-pas">-</div><div class="stat-lbl">Paso</div></div>
+    <div class="stat"><div class="stat-val" id="tr-sure">-</div><div class="stat-lbl">~dk</div></div>
+  </div>
+  <div class="prog" id="taramaProg">-</div>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn" onclick="taramaKopyala()">📋 Kopyala</button>
+    <button class="btn o" onclick="taramaIndir()">⬇️ .TAP İndir</button>
+  </div>
+</div>
+</div><!-- /dxfPane1 -->
+
+</div><!-- /pg6 -->
+
+<!-- ===== PAGE 7: GEÇMİŞ ===== -->
+<div class="pg" id="pg7">
+<div class="card">
+  <div class="ctit">🕐 PROGRAM GEÇMİŞİ</div>
+  <div id="geclist"><div class="info">Henüz geçmiş yok.</div></div>
+</div>
+</div>
+
+
+
+<div class="card" id="viewer3dCard" style="display:none">
+  <div class="ctit">🖼 3D GÖRÜNTÜ
+    <span style="margin-left:auto;display:flex;gap:5px">
+      <button class="btn o sm" onclick="v3dReset()">⊡ Sıfırla</button>
+      <button class="btn o sm" onclick="v3dWire()" id="v3dWireBtn">⬡ Wire</button>
+    </span>
+  </div>
+  <!-- MOD BAR -->
+  <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">
+    <button class="btn sm" id="v3mB0" onclick="v3dSetMod('b0')" style="background:var(--ac);color:#000">🔵 B0 Delik</button>
+    <button class="btn o sm" id="v3mB180" onclick="v3dSetMod('b180')" style="color:var(--ac4);border-color:var(--ac4)">🟣 B180</button>
+    <button class="btn o sm" id="v3mTar" onclick="v3dSetMod('tarama')" style="color:var(--ac3);border-color:var(--ac3)">🟩 Tarama</button>
+    <button class="btn o sm" id="v3mIgn" onclick="v3dSetMod('ignore')">⬜ Yoksay</button>
+  </div>
+  <div style="position:relative">
+    <canvas id="v3dCanvas" style="width:100%;border-radius:8px;border:1px solid var(--bd);background:#000;display:block;cursor:grab;touch-action:none"></canvas>
+    <div id="v3dTooltip" style="position:absolute;background:#000d;border:1px solid var(--ac);border-radius:5px;padding:4px 8px;font-size:0.7em;color:var(--ac);display:none;pointer-events:none;white-space:nowrap;z-index:10"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:0.74em;color:var(--tx3);margin-top:5px">
+    <span>🖱 Sol: Döndür &nbsp; Orta: Zoom &nbsp; Sağ: Kaydır</span>
+    <span id="v3dInfo" style="color:var(--ac3)"></span>
+  </div>
+</div>
+
+<div class="card" id="v3dSecCard" style="display:none">
+  <div class="ctit">✅ SEÇİLEN ÖĞELER <span id="v3dSecSay" style="background:var(--ac);color:#000;border-radius:8px;padding:1px 7px;font-size:0.82em">0</span></div>
+  <div class="srow" style="margin-bottom:8px">
+    <label style="font-size:0.8em;color:var(--tx2)">Ref X</label><input type="number" id="v3dRefX" value="0" step="0.001" style="width:80px;padding:5px;background:var(--bg3);border:1px solid var(--bd);color:var(--tx);border-radius:5px;font-size:0.8em">
+    <label style="font-size:0.8em;color:var(--tx2)">Ref Y</label><input type="number" id="v3dRefY" value="0" step="0.001" style="width:80px;padding:5px;background:var(--bg3);border:1px solid var(--bd);color:var(--tx);border-radius:5px;font-size:0.8em">
+  </div>
+  <div id="v3dSecList"></div>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn g" onclick="v3dEkle()">✅ Delik Gruplarına Ekle</button>
+    <button class="btn d" onclick="v3dTemizle()">🗑 Temizle</button>
+  </div>
+</div>
+</div>
+
+
+<!-- ===== PAGE 8: 3D SEÇİCİ ===== -->
+<div class="pg" id="pg8">
+<div class="card">
+  <div class="ctit">🧊 3D / STEP SEÇİCİ</div>
+  <div class="info">STEP veya DXF yükle, deliklere tıkla, otomatik delik grubu oluştur.</div>
+  <div class="info warn">💡 Solidworks: <b>File → Save As → .STEP (.stp)</b></div>
+  <div class="btn-row">
+    <label class="btn" style="cursor:pointer;text-align:center">
+      📁 STEP Yükle
+      <input type="file" id="v3dStepFile" accept=".step,.stp" style="display:none" onchange="v3dYukle(this,'step')">
+    </label>
+    <label class="btn o" style="cursor:pointer;text-align:center">
+      📐 DXF Yükle
+      <input type="file" id="v3dDxfFile" accept=".dxf" style="display:none" onchange="v3dYukle(this,'dxf')">
+    </label>
+  </div>
+</div>
+
+<div class="card" id="dxfSecimCard" style="display:none">
+  <div class="ctit">📐 DXF DELİK SEÇİMİ
+    <span style="margin-left:auto;font-size:0.8em;color:#94a3b8" id="dxfDosyaAd"></span>
+  </div>
+  <div class="info" style="margin-bottom:8px">💡 İlk seçtiğin delik <b>referans (0,0)</b> olur. Diğerleri ona göre diagonal+Y hesaplanır. 2 delik seç → B0 ekle, başka 2 seç → B180 ekle.</div>
+  <div id="dxfDelikListe" style="margin-bottom:10px"></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:0.85em;color:#94a3b8">
+    <span>Seçili: <b id="dxfSeciliSayi" style="color:var(--ac)">0</b> delik</span>
+    <button class="btn o sm" onclick="dxfTemizle()" style="margin-left:auto">Seçimi Temizle</button>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <select id="dxfTip" style="flex:1.3;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:6px 8px;font-size:0.9em">
+      <option value="tarama">Tarama (G1+G2)</option>
+      <option value="kaba">Kaba (G86)</option>
+      <option value="final">Final (G86)</option>
+      <option value="rayba">Rayba (G85)</option>
+      <option value="matkap">Matkap (G83)</option>
+      <option value="udrill">U-Drill (G83)</option>
+      <option value="helikal">Helisel Delik (G2/G3+Z)</option>
+      <option value="dis">Diş (G84/G74)</option>
+      <option value="diskalemi">Diş Kalemi</option>
+      <option value="havsa">Havşa (G3+G2)</option>
+      <option value="yarimC">Yarım Delik C</option>
+      <option value="yarimU">Yarım Delik U</option>
+      <option value="agizBicagi">Ağız Bıçağı Tarama</option>
+      <option value="pocket">Cep Frezeleme</option>
+      <option value="kontur">Kontur Frezeleme</option>
+    </select>
+    <select id="dxfYon" style="flex:1;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:6px 8px;font-size:0.9em">
+      <option value="b0">🔵 B0</option>
+      <option value="b180">🟣 B180</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+    <label style="font-size:0.85em;color:#94a3b8;white-space:nowrap">Derinlik:</label>
+    <input type="number" id="dxfDer" value="40" step="0.1" style="flex:1;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:6px 8px;font-size:0.9em" placeholder="mm">
+    <span style="font-size:0.8em;color:#64748b">mm (tüm seçili deliklere)</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="dxfOpEkle()" style="background:var(--ac);color:#000">➕ Operasyona Ekle</button>
+  </div>
+</div>
+
+<div class="card" id="v3dViewCard" style="display:none">
+  <div class="ctit">👁 GÖRÜNTÜ
+    <span style="margin-left:auto;display:flex;gap:5px">
+      <button class="btn sm" id="v3dModB0" onclick="v3dSetMod('b0')" style="background:var(--ac);color:#000">🔵 B0</button>
+      <button class="btn o sm" id="v3dModB180" onclick="v3dSetMod('b180')" style="color:var(--ac4);border-color:var(--ac4)">🟣 B180</button>
+      <button class="btn o sm" id="v3dModTar" onclick="v3dSetMod('tarama')" style="color:var(--ac3);border-color:var(--ac3)">🟩 Tar</button>
+    </span>
+  </div>
+  <div class="info" id="v3dModBilgi">Daireye/silindire tıkla → B0 deliği ekle. Sağ tık → kaldır.</div>
+  <canvas id="v3dCanvas" style="width:100%;border-radius:8px;border:1px solid var(--bd);background:#060a12;display:block;cursor:crosshair;touch-action:none"></canvas>
+  <div style="display:flex;justify-content:space-between;font-size:0.72em;color:var(--tx3);margin-top:4px">
+    <span>Sol: Döndür &nbsp;|&nbsp; Sağ: Kaydır &nbsp;|&nbsp; Tekerlek: Zoom</span>
+    <span id="v3dStat" style="color:var(--ac)"></span>
+  </div>
+</div>
+
+<div class="card" id="v3dSecKart" style="display:none">
+  <div class="ctit">✅ SEÇİLENLER <span id="v3dSayi" style="background:var(--ac);color:#000;border-radius:8px;padding:1px 7px;font-size:0.82em">0</span></div>
+  <div class="row2">
+    <div class="rf"><label>Referans X</label><input type="number" id="v3dRefX" value="0" step="0.001" onchange="v3dRenderSec()"></div>
+    <div class="rf"><label>Referans Y</label><input type="number" id="v3dRefY" value="0" step="0.001" onchange="v3dRenderSec()"></div>
+  </div>
+  <div id="v3dSecListe"></div>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn g" onclick="v3dGrubEkle()">✅ Delik Gruplarına Ekle</button>
+    <button class="btn d" onclick="v3dTemizle()">🗑 Temizle</button>
+  </div>
+</div>
+</div>
+
+<!-- ===== TAM EKRAN MODAL ===== -->
+<div class="modal" id="mTamEkran" style="padding:0">
+  <div style="background:#000;width:100%;height:100%;display:flex;flex-direction:column;max-width:100%;max-height:100%;border-radius:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0d1420;border-bottom:1px solid #1a3050;flex-shrink:0">
+      <span style="color:var(--ac);font-weight:700;font-size:0.85em">📄 PROGRAM ÇIKTISI</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm" onclick="kopyala()">📋 Kopyala</button>
+        <button class="btn o sm" onclick="tapIndir()">⬇️ TAP</button>
+        <button class="btn d sm" onclick="hideM('mTamEkran')">✕ Kapat</button>
+      </div>
+    </div>
+    <pre id="tamEkranProg" style="flex:1;overflow:auto;padding:12px;font-family:'Courier New',monospace;font-size:0.72em;color:#00ff88;line-height:1.6;margin:0;white-space:pre-wrap;background:#000"></pre>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal" id="mk">
+  <div class="mbox">
+    <div class="mtit">💾 Profil Kaydet</div>
+    <div class="row"><label>Ad</label><input type="text" id="pad" placeholder="Parça A" style="text-align:left;width:100%"></div>
+    <div class="btn-row">
+      <button class="btn sm" onclick="profilKaydet()">Kaydet</button>
+      <button class="btn o sm" onclick="hideM('mk')">İptal</button>
+    </div>
+    <div class="sep"></div>
+    <div class="lbl">KAYITLI PROFİLLER</div>
+    <div id="plist"></div>
+  </div>
+</div>
+<div class="modal" id="my">
+  <div class="mbox">
+    <div class="mtit">📂 Profil Yükle</div>
+    <div id="ylist"><div class="info">Kayıtlı yok.</div></div>
+    <button class="btn o sm" onclick="hideM('my')" style="width:100%;margin-top:8px">Kapat</button>
+  </div>
+</div>
+
+
+<div class="modal" id="mm">
+  <div class="mbox">
+    <div class="mtit">📂 Makina Yükle</div>
+    <div id="mlist"><div class="info">Kayıtlı makina yok.</div></div>
+    <button class="btn o sm" onclick="hideM('mm')" style="width:100%;margin-top:8px">Kapat</button>
+  </div>
+</div>
+
+<script>@@main@@</script>
+<!-- ===== PAGE 9: KAYITLAR ===== -->
+<div class="pg" id="pg9">
+<div class="card">
+  <div class="ctit">💾 KAYITLI PROGRAMLAR
+    <button class="btn g sm" onclick="kayitEkle()" style="margin-left:auto">➕ Mevcut Kaydet</button>
+  </div>
+  <div id="kayitListesi" style="margin-top:8px"></div>
+</div>
+</div>
+<script>goTab(0);</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f0f03d0605bf45f1a3b17cf7d5e6861f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
