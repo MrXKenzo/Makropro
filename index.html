@@ -580,13 +580,8 @@ input[type=range]{width:100%;accent-color:var(--ac);}
   <div id="oplist"></div>
   <div style="display:flex;gap:6px;margin-top:8px">
     <select id="yeniTip" style="flex:1;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:5px 8px">
-      <option value="tarama">Tarama</option>
-      <option value="kaba">Kaba (G86)</option>
-      <option value="final">Final (G86)</option>
-      <option value="rayba">Rayba (G85)</option>
-      <option value="matkap">Matkap (G83)</option>
-      <option value="udrill">U-Drill (G83)</option>
-      <option value="helikal">Helisel Delik (G2/G3+Z)</option>
+      <option value="tarama">Kontur (Tarama / Helisel / Yarıçaplı)</option>
+      <option value="kaba">Delik İşleme (G81 / G85 / G86 / G76)</option>
       <option value="dis">Diş (G84/G74)</option>
       <option value="diskalemi">Diş Kalemi</option>
       <option value="havsa">Havşa</option>
@@ -595,7 +590,6 @@ input[type=range]{width:100%;accent-color:var(--ac);}
       <option value="yuzeyTarama">Hat Tarama (Düz / Eğimli seçenekli)</option>
       <option value="agizBicagi">Ağız Bıçağı Tarama</option>
       <option value="pocket">Cep Frezeleme</option>
-      <option value="kontur">Kontur Frezeleme</option>
     </select>
     <select id="yeniTr" style="width:80px;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:5px 8px">
       <option value="b0">B0</option><option value="b180">B180</option>
@@ -921,13 +915,8 @@ input[type=range]{width:100%;accent-color:var(--ac);}
   </div>
   <div style="display:flex;gap:6px;margin-bottom:8px">
     <select id="dxfTip" style="flex:1.3;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:6px 8px;font-size:0.9em">
-      <option value="tarama">Tarama (G1+G2)</option>
-      <option value="kaba">Kaba (G86)</option>
-      <option value="final">Final (G86)</option>
-      <option value="rayba">Rayba (G85)</option>
-      <option value="matkap">Matkap (G83)</option>
-      <option value="udrill">U-Drill (G83)</option>
-      <option value="helikal">Helisel Delik (G2/G3+Z)</option>
+      <option value="tarama">Kontur (Tarama / Helisel / Yarıçaplı)</option>
+      <option value="kaba">Delik İşleme (G81 / G85 / G86 / G76)</option>
       <option value="dis">Diş (G84/G74)</option>
       <option value="diskalemi">Diş Kalemi</option>
       <option value="havsa">Havşa (G3+G2)</option>
@@ -935,7 +924,6 @@ input[type=range]{width:100%;accent-color:var(--ac);}
       <option value="yarimU">Yarım Delik U</option>
       <option value="agizBicagi">Ağız Bıçağı Tarama</option>
       <option value="pocket">Cep Frezeleme</option>
-      <option value="kontur">Kontur Frezeleme</option>
     </select>
     <select id="dxfYon" style="flex:1;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:6px 8px;font-size:0.9em">
       <option value="b0">🔵 B0</option>
@@ -1330,6 +1318,7 @@ function egimliPanelHtml(op, oid) {
   var h = '<div class="sep"></div><div class="lbl">EĞİMLİ YÜZEY ZİKZAK TARAMA (HEDEFE KİLİTLİ)</div>';
   h += '<div class="row2">' + f('Ölçülen Y Farkı (#3)', 'egYfark', 0) + f('Delikler Arası Mesafe (#181)', 'egMesafe', 420) + '</div>';
   h += '<div class="row2">' + f('Ref. Y Farkı (#180)', 'egRefYF', 0.022) + '<div class="rf"></div></div>';
+  h += '<div class="row2">' + f('Fazlalık Payı (mm, hat başı/sonu)', 'egFazla', 0, '0.1') + f('Takım Çapı (mm, 0 = yan ofset yok)', 'egTkCap', 0, '0.1') + '</div>';
   h += '<div class="row2">' + f('Ref. Başlangıç X (#182)', 'egRefBasX', 254.027) + f('Ref. Başlangıç Y (#183)', 'egRefBasY', 98.704) + '</div>';
   h += '<div class="row2">' + f('Ref. Bitiş X (#184)', 'egRefBitX', 473.537) + f('Ref. Bitiş Y (#185)', 'egRefBitY', 99.658) + '</div>';
   h += '<div class="row2">' + f('1. Kademe Z Derinlik (#160)', 'egDer', 30, '0.1') + f('1. Kademe Z Ofset (#170)', 'ytZOfset', 0) + '</div>';
@@ -1396,6 +1385,24 @@ function egimliZikzakKod(op, isB180) {
   s += '#191 = [#182 * #175] + [#183 * #176] (BASLANGIC Y)\n';
   s += '#192 = [#184 * #176] - [#185 * #175] (BITIS X)\n';
   s += '#193 = [#184 * #175] + [#185 * #176] (BITIS Y)\n';
+  var egFazla = egNum(op, 'egFazla', 0), egTkCap = egNum(op, 'egTkCap', 0);
+  if (egFazla > 0 || egTkCap > 0) {
+    // Hat bas/sonuna fazlalik ve takim yaricapi kadar yan ofset (duz hat taramadaki mantik)
+    s += '(--- FAZLALIK VE TAKIM YARICAPI OFSETI ---)\n';
+    s += '#157 = ' + fm(egFazla) + '            (FAZLALIK PAYI)\n';
+    s += '#177 = ' + fm(egTkCap / 2) + '            (TAKIM YARICAPI)\n';
+    s += '#113 = SQRT[[[#192 - #190] * [#192 - #190]] + [[#193 - #191] * [#193 - #191]]]  (HAT UZUNLUGU)\n';
+    s += '#145 = [#192 - #190] / #113  (HAT BIRIM X)\n';
+    s += '#146 = [#193 - #191] / #113  (HAT BIRIM Y)\n';
+    s += 'IF [#185 GE #183] THEN #147 = 0 - #146  (DIK OFSET BIRIM X)\n';
+    s += 'IF [#185 LT #183] THEN #147 = #146  (DIK OFSET BIRIM X)\n';
+    s += 'IF [#185 GE #183] THEN #148 = #145  (DIK OFSET BIRIM Y)\n';
+    s += 'IF [#185 LT #183] THEN #148 = 0 - #145  (DIK OFSET BIRIM Y)\n';
+    s += '#190 = #190 - [#157 * #145] + [#177 * #147]  (BASLANGIC X - FAZLALIKLI VE TAKIM OFSETLI)\n';
+    s += '#191 = #191 - [#157 * #146] + [#177 * #148]  (BASLANGIC Y - FAZLALIKLI VE TAKIM OFSETLI)\n';
+    s += '#192 = #192 + [#157 * #145] + [#177 * #147]  (BITIS X - FAZLALIKLI VE TAKIM OFSETLI)\n';
+    s += '#193 = #193 + [#157 * #146] + [#177 * #148]  (BITIS Y - FAZLALIKLI VE TAKIM OFSETLI)\n';
+  }
   s += '(HESAPLAR SONU)\n\n';
   if (v.mTip !== 'dik') {
     s += 'M11\n';
@@ -1549,7 +1556,10 @@ function updateGrupYF(){
 }
 
 // ===== OPERASYON =====
-var TL={kaba:'Kaba (G86)',tarama:'Tarama (G1+G2)',egimli:'Hat Tarama (Eğimli Zikzak)',final:'Final (G86)',havsa:'Havşa (G3+G2)',matkap:'Matkap (G83)',udrill:'U-Drill (G83)',dis:'Diş (G84/G74)',diskalemi:'Diş Kalemi (Döngü)',rayba:'Rayba (G85)',fineboring:'Fine Boring (G76)',yarimC:'Yarım Delik C (G1+G2)',yarimU:'Yarım Delik U (G1+G2)',backboring:'Back Boring (G87)',helikal:'Helisel Delik (G2/G3+Z)',pocket:'Cep Frezeleme',kontur:'Kontur Frezeleme',helikalDis:'Helikal Diş (G2+Z)',durdurma:'Program Durdur (M00/M01)',makroCagri:'Makro Çağrısı (G65)',pcd:'PCD Delik Çemberi',yuzeyTarama:'Hat Tarama (Düz G1 Sağa-Sola)',agizBicagi:'Ağız Bıçağı Tarama (G1 Açılı)'};
+var OP_GRUP={kaba:['kaba','final','rayba','matkap','udrill','fineboring'],tarama:['tarama','helikal','kontur'],yuzeyTarama:['yuzeyTarama','egimli']};
+var OP_GRUP_UYE=['final','rayba','matkap','udrill','fineboring','helikal','kontur','egimli'];
+var OP_GRUP_AD={kaba:'Delik İşleme (G81/G85/G86/G76)',tarama:'Kontur',yuzeyTarama:'Hat Tarama'};
+var TL={kaba:'Kaba (G86)',tarama:'Kontur - Tarama (G1+G2)',egimli:'Hat Tarama (Eğimli Zikzak)',final:'Final (G86)',havsa:'Havşa (G3+G2)',matkap:'Matkap (G83)',udrill:'U-Drill (G83)',dis:'Diş (G84/G74)',diskalemi:'Diş Kalemi (Döngü)',rayba:'Rayba (G85)',fineboring:'Fine Boring (G76)',yarimC:'Yarım Delik C (G1+G2)',yarimU:'Yarım Delik U (G1+G2)',backboring:'Back Boring (G87)',helikal:'Kontur - Helisel (G2/G3+Z)',pocket:'Cep Frezeleme',kontur:'Kontur - Yarıçaplı',helikalDis:'Helikal Diş (G2+Z)',durdurma:'Program Durdur (M00/M01)',makroCagri:'Makro Çağrısı (G65)',pcd:'PCD Delik Çemberi',yuzeyTarama:'Hat Tarama (Düz G1 Sağa-Sola)',agizBicagi:'Ağız Bıçağı Tarama (G1 Açılı)'};
 var TLC={tarama:'var(--ac3)',final:'var(--ac)',kaba:'var(--ac2)',havsa:'var(--warn)',matkap:'#ff88ff',udrill:'#ff44cc',dis:'var(--dn)',diskalemi:'#ff8844',rayba:'#88ffcc',fineboring:'#aa88ff',yarimC:'#00ffcc',yarimU:'#ffaa00',backboring:'#ff6688',helikal:'#44ffcc',pocket:'#88aaff',kontur:'#ffdd88',helikalDis:'#ff4488',durdurma:'#888888',makroCagri:'#cc88ff',pcd:'#ffdd44'};
 
 
@@ -1577,7 +1587,7 @@ function renderO(){
       h+='<input type="text" value="'+escapeHtml(op.ad||'')+'" onchange="oSet('+oid+',\'ad\',this.value)"></div></div>';
       h+='<div class="row2">';
       h+='<div class="rf"><label>Tip</label><select onchange="oSet('+oid+',\'tip\',this.value);opAdGuncelle('+oid+')">';
-      OP_TIPLER.forEach(function(t){if(t==='egimli')return;var sel=(op.tip===t)||(t==='yuzeyTarama'&&op.tip==='egimli');h+='<option value="'+t+'"'+(sel?' selected':'')+'>'+(t==='yuzeyTarama'?'Hat Tarama':(TL[t]||t))+'</option>';});
+      OP_TIPLER.forEach(function(t){if(OP_GRUP_UYE.indexOf(t)>=0)return;var sel=(op.tip===t)||(OP_GRUP[t]&&OP_GRUP[t].indexOf(op.tip)>=0);h+='<option value="'+t+'"'+(sel?' selected':'')+'>'+(OP_GRUP_AD[t]||TL[t]||t)+'</option>';});
       h+='</select></div>';
       h+='<div class="rf"><label>Yön</label><select onchange="oSet('+oid+',\'tr\',this.value);opAdGuncelle('+oid+')">';
       h+='<option value="b0"'+(op.tr==='b0'?' selected':'')+'>B0</option>';
@@ -1763,6 +1773,20 @@ function renderO(){
         h+='<div class="rf"><label>Derinlik (mm)</label><input type="number" value="'+(op.knDer!=null?op.knDer:20)+'" step="0.1" onchange="oSet('+oid+',\'knDer\',parseFloat(this.value)||0)"></div>';
         h+='</div><div class="row2">';
         h+='<div class="rf"><label>Z Paso (mm)</label><input type="number" value="'+(op.knPas!=null?op.knPas:2)+'" step="0.1" onchange="oSet('+oid+',\'knPas\',parseFloat(this.value)||0.1)"></div>';
+        h+='<div class="rf"></div>';
+        h+='</div>';
+      }
+      if(OP_GRUP.kaba.indexOf(op.tip)>=0){
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Çevrim</label><select onchange="oSet('+oid+',\'tip\',this.value);opAdGuncelle('+oid+')">'
+          +[['kaba','G86 - Kaba'],['final','G86 - Final'],['rayba','G85 - Rayba'],['matkap','G81 / G83 - Matkap'],['udrill','G83 - U-Drill'],['fineboring','G76 - İnce Delik (Fine Boring)']].map(function(c){return '<option value="'+c[0]+'"'+(op.tip===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></div>';
+        if(op.tip==='fineboring') h+='<div class="rf"><label>G76 Kaçırma Q (mm)</label><input type="number" value="'+(op.fbQ!=null?op.fbQ:0.1)+'" step="0.01" onchange="oSet('+oid+',\'fbQ\',parseFloat(this.value)||0)"></div>';
+        else h+='<div class="rf"></div>';
+        h+='</div>';
+      }
+      if(OP_GRUP.tarama.indexOf(op.tip)>=0){
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Kontur Tipi</label><select onchange="oSet('+oid+',\'tip\',this.value);opAdGuncelle('+oid+')"><option value="tarama"'+(op.tip==='tarama'?' selected':'')+'>Tarama (G2 spiral)</option><option value="helikal"'+(op.tip==='helikal'?' selected':'')+'>Helisel (G3 + Z)</option><option value="kontur"'+(op.tip==='kontur'?' selected':'')+'>Yarıçaplı (R girilir)</option></select></div>';
         h+='<div class="rf"></div>';
         h+='</div>';
       }
