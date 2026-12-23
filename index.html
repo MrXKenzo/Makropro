@@ -1792,7 +1792,7 @@ function egimliZikzakKod(op, isB180) {
   }
 
   function xE(val) { return isB180 ? '[#103 - ' + val + ']' : val; }
-  var rBase    = isB180 ? '#112' : '#115';
+  var rBase    = isB180 ? '#112' : (baseOff === 0 ? '#115' : '[#8 + #6]');   // ofsetsiz kademe: #115 ilk kademenin ofsetini de icerdigi icin kullanilmaz
   var gRef     = isB180 ? '#114' : '#116';
   var boyRef   = '#8';
   var tabanRef = '#6';
@@ -1856,19 +1856,41 @@ function egimliZikzakKod(op, isB180) {
     s += '#160 = ' + fm(kDer) + '            (YT HEDEF DERINLIK)\n';
     s += '#178 = ' + kRNok + '                (AKTIF Z - R NOKTASINDAN BASLAR)\n';
     s += '#169 = [' + kRNok + ' - [' + boyRef + ' + ' + tabanRef + ' + #160 + #9]]  (HEDEF Z)\n';
-    s += 'G0 Z' + kRNok + '.\n';
-    s += 'N' + nBas + '\n';
-    s += '  #178 = #178 - #161\n';
-    s += '  IF [#178 LT #169] THEN #178 = #169\n';
-    s += '  G1 X' + xE('#190') + ' Y#191 Z#178 F' + feed + '.\n';
-    s += '  G1 X' + xE('#192') + ' Y#193 Z#178 F' + feed + '.\n';
-    s += '  IF [#178 LE #169] GOTO ' + nSon + '\n';
-    s += '  #178 = #178 - #161\n';
-    s += '  IF [#178 LT #169] THEN #178 = #169\n';
-    s += '  G1 X' + xE('#192') + ' Y#193 Z#178 F' + feed + '.\n';
-    s += '  G1 X' + xE('#190') + ' Y#191 Z#178 F' + feed + '.\n';
-    s += '  IF [#178 GT #169] GOTO ' + nBas + '\n';
-    s += 'N' + nSon + '\n\n';
+    if (op.egRampa) {
+      // RAMPALI: Z hat boyunca iner; sonda bir duz tur tam derinlikte
+      if (idx > 0) { s += 'G0 Z' + gRef + '.\n'; s += 'G0 X' + xE('#190') + ' Y#191\n'; }
+      s += 'G0 Z' + kRNok + '.\n';
+      s += 'N' + nBas + '\n';
+      s += '  #199 = #178 - #161\n';
+      s += '  IF [#199 LT #169] THEN #199 = #169\n';
+      s += '  G1 X' + xE('#192') + ' Y#193 Z#199 F' + feed + '.\n';
+      s += '  #178 = #199\n';
+      s += '  IF [#178 LE #169] GOTO ' + (nBas + 5) + '\n';
+      s += '  #199 = #178 - #161\n';
+      s += '  IF [#199 LT #169] THEN #199 = #169\n';
+      s += '  G1 X' + xE('#190') + ' Y#191 Z#199 F' + feed + '.\n';
+      s += '  #178 = #199\n';
+      s += '  IF [#178 GT #169] GOTO ' + nBas + '\n';
+      s += '  G1 X' + xE('#192') + ' Y#193 Z#169 F' + feed + '.   (SON DUZ TUR)\n';
+      s += '  GOTO ' + nSon + '\n';
+      s += 'N' + (nBas + 5) + '\n';
+      s += '  G1 X' + xE('#190') + ' Y#191 Z#169 F' + feed + '.   (SON DUZ TUR)\n';
+      s += 'N' + nSon + '\n\n';
+    } else {
+      s += 'G0 Z' + kRNok + '.\n';
+      s += 'N' + nBas + '\n';
+      s += '  #178 = #178 - #161\n';
+      s += '  IF [#178 LT #169] THEN #178 = #169\n';
+      s += '  G1 X' + xE('#190') + ' Y#191 Z#178 F' + feed + '.\n';
+      s += '  G1 X' + xE('#192') + ' Y#193 Z#178 F' + feed + '.\n';
+      s += '  IF [#178 LE #169] GOTO ' + nSon + '\n';
+      s += '  #178 = #178 - #161\n';
+      s += '  IF [#178 LT #169] THEN #178 = #169\n';
+      s += '  G1 X' + xE('#192') + ' Y#193 Z#178 F' + feed + '.\n';
+      s += '  G1 X' + xE('#190') + ' Y#191 Z#178 F' + feed + '.\n';
+      s += '  IF [#178 GT #169] GOTO ' + nBas + '\n';
+      s += 'N' + nSon + '\n\n';
+    }
   });
 
   s += 'G0 Z' + gRef + '.\n';
@@ -1992,7 +2014,7 @@ function renderO(){
       if(op.tip==='egimli'){
         h+='<div class="row2">';
         h+='<div class="rf"><label>Z Paso (#161)</label><input type="number" value="'+(op.egPaso!==undefined&&op.egPaso!==null&&op.egPaso!==''?op.egPaso:1)+'" step="0.05" onchange="oSet('+oid+',\'egPaso\',parseFloat(this.value)||0)"></div>';
-        h+='<div class="rf"></div>';
+        h+='<div class="rf"><label>Z İniş Şekli</label><select onchange="oSet('+oid+',\'egRampa\',this.value===\'1\')"><option value="0"'+(!op.egRampa?' selected':'')+'>Uçlarda dikey (mevcut)</option><option value="1"'+(op.egRampa?' selected':'')+'>Rampalı (hat boyunca)</option></select></div>';
         h+='</div>';
       }
       if(op.tip==='tarama'){
@@ -2200,6 +2222,9 @@ function renderO(){
         h+='<div class="rf"><label>Z Derinlik (mm)</label><input type="number" value="'+(op.ytDer!=null?op.ytDer:10)+'" step="0.1" onchange="oSet('+oid+',\'ytDer\',parseFloat(this.value)||0)"></div>';
         h+='<div class="rf"><label>Z Paso (mm)</label><input type="number" value="'+(op.ytPaso!=null?op.ytPaso:1)+'" step="0.05" onchange="oSet('+oid+',\'ytPaso\',parseFloat(this.value)||0.1)"></div>';
         h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Z İniş Şekli</label><select onchange="oSet('+oid+',\'ytRampa\',this.value===\'1\')"><option value="0"'+(!op.ytRampa?' selected':'')+'>Uçlarda dikey (mevcut)</option><option value="1"'+(op.ytRampa?' selected':'')+'>Rampalı (hat boyunca)</option></select></div>';
+        h+='<div class="rf"></div>';
+        h+='</div><div class="row2">';
         h+='<div class="rf"><label>1. Kademe Z Offset (mm)</label><input type="number" value="'+(op.zOff||0)+'" step="0.001" onchange="oSet('+oid+',\'zOff\',parseFloat(this.value)||0)"></div>';
         h+='<div class="rf" style="justify-content:flex-end"><label>&nbsp;</label><button class="btn o sm" style="width:100%" onclick="ytKademeEkle('+oid+')">+ Z Kademesi Ekle</button></div>';
         h+='</div>';
@@ -2271,6 +2296,7 @@ function renderO(){
                 h+='</div><div class="row2">';
                 h+='<div class="rf"><label>Z Offset (mm)</label><input type="number" value="'+(kd.zOff||0)+'" step="0.001" onchange="kademeSet('+oid+','+gid+','+ki+',\'zOff\',parseFloat(this.value)||0)"></div>';
                 h+='<div class="rf"><label>Derinlik (mm)</label><input type="number" value="'+(kd.der!=null?kd.der:dep)+'" step="0.001" onchange="kademeSet('+oid+','+gid+','+ki+',\'der\',parseFloat(this.value)||0)"></div>';
+                if(op.tip==='tarama'||op.tip==='helikal'){ h+='</div><div class="row2"><div class="rf"><label>Çap (mm) - boş: grup çapı</label><input type="number" value="'+(kd.cap||'')+'" step="0.001" placeholder="grup çapı" onchange="kademeSet('+oid+','+gid+','+ki+',\'cap\',parseFloat(this.value)||0)"></div><div class="rf"></div>'; }
                 h+='</div></div>';
               });
               h+='<button class="btn o sm" style="width:100%;margin-top:6px;font-size:11px;padding:4px" onclick="kademeEkle('+oid+','+gid+')">+ Aynı Eksende Z Kademesi Ekle</button>';
@@ -2898,18 +2924,23 @@ function hesapla(){
         var vx=gVX(ri),vy=gVY(ri),voff=gVOff(ri,'b0');
         var baseDer=parseFloat(g.b0d)||0, baseDerV=gVDer(ri,'b0');
         var kList=gKademeList(g,false,op);
+        var _pCap=parseFloat(g.b0c)||0;
         if(tMerkez) s+='G0 X'+vx+' Y'+vy+' Z#116.\n';
         kList.forEach(function(kd,ki){
           var b0z=kd.zOff;
           var zStB0=b0z!==0?('['+zV(b0z)+' + #8 + #6]'):'#115';
           var dVarB0=(ki===0||kd.der===baseDer)?baseDerV:('#'+(162+ri*4+(ki-1)));
           var zHdB0=zR(zStB0,dVarB0);
+          var kCap=(kd.cap>0)?kd.cap:(parseFloat(g.b0c)||0), kVo=(kd.cap>0)?'#199':voff;
           s+='(--- B0 '+(gi+1)+'. DELIK'+(kList.length>1?' '+(ki+1)+'. KADEME':'')+(b0z!==0?' [Z ofset:'+b0z+']':'')+' ---)\n';
           s+='#123 = 0\n#109 = '+zHdB0+'  (HEDEF Z)\n';
           if(!tMerkez && ki===0) s+='G0 X['+vx+' + '+voff+'] Y'+vy+' Z#116.\n';
+          if(kd.cap>0) s+='#198 = '+fm(kd.cap)+'            (KADEME CAPI)\n#199 = [#198 - #11] * 0.5  (KADEME OFFSET)\n';
           s+='G0 Z'+zStB0+'.\n';
-          if(tMerkez) s+='G1 X['+vx+' + '+voff+'] Y'+vy+' F'+tFP+'.\n';
-          s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB0+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\nG1 Z#108 F'+op.ilr+'.\n'+(op.tYon==='climb'?'G3':'G2')+' I-'+voff+' J0.\nIF [#108 GT #109] GOTO '+nNo+'\n';
+          if(!tMerkez && ki>0 && kCap!==_pCap) s+='G1 X['+vx+' + '+kVo+'] Y'+vy+' F'+tFP+'.\n';
+          _pCap=kCap;
+          if(tMerkez) s+='G1 X['+vx+' + '+kVo+'] Y'+vy+' F'+tFP+'.\n';
+          s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB0+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\nG1 Z#108 F'+op.ilr+'.\n'+(op.tYon==='climb'?'G3':'G2')+' I-'+kVo+' J0.\nIF [#108 GT #109] GOTO '+nNo+'\n';
           if(tMerkez) s+='G1 X'+vx+' Y'+vy+' F'+op.ilr+'.\n';
           nNo+=100;
         });
@@ -3125,22 +3156,26 @@ function hesapla(){
       var hkDirekt=op.hkYaklasim==='direkt';
       var R_init=fin>0?('[[['+capV+' - #11] * 0.5] - '+fm(fin)+']'):('[['+capV+' - #11] * 0.5]');
       if(!hkDirekt) s+='G0 X'+X+' Y'+vy+' Z'+gd+'.\n';
+      var _pCap=hk.cap;
       kList.forEach(function(kd,ki){
+        var kCapN=(kd.cap>0)?kd.cap:hk.cap, capK=(kd.cap>0)?'#198':capV;
         var zo=kd.zOff;
         var ref=b180?'#111':'0';
         var zb=zo?'['+ref+' + '+zV(zo)+']':ref;
         var zSt=zo?'['+zb+' + #8 + #6]':(b180?'#112':'#115');
         var zRef=zo?zSt:(b180?r180(op):'#115');
         var derV=(g&&gi>=0)?((ki===0||kd.der===baseDer)?baseDerV:('#'+(162+gi*4+(ki-1)))):fm(kd.der);
-        s+='(HELISEL DELIK '+(b180?'B180 ':'B0 ')+(g?'GRUP '+(gi+1)+' ':'')+(kList.length>1?(ki+1)+'. KADEME ':'')+'D'+fm(hk.cap)+' TAKIM D'+fm(hk.tk)+' ADIM '+fm(hk.adim)+')\n';
-        s+='#104 = ['+capV+' - #11] * 0.5  (YORUNGE R)\n';
+        s+='(HELISEL DELIK '+(b180?'B180 ':'B0 ')+(g?'GRUP '+(gi+1)+' ':'')+(kList.length>1?(ki+1)+'. KADEME ':'')+'D'+fm(kCapN)+' TAKIM D'+fm(hk.tk)+' ADIM '+fm(hk.adim)+')\n';
+        if(kd.cap>0) s+='#198 = '+fm(kd.cap)+'            (KADEME CAPI)\n';
+        s+='#104 = ['+capK+' - #11] * 0.5  (YORUNGE R)\n';
         s+='#105 = '+zSt+'  (BASLANGIC Z)\n';
         s+='#106 = '+zR(zRef,derV)+'  (HEDEF Z)\n';
         s+='#107 = #105\n';
         var R=fin>0?'[#104 - '+fm(fin)+']':'#104';
         if(hkDirekt && ki===0) s+='G0 X['+X+' + '+R+'] Y'+vy+' Z'+gd+'.\n';
         s+='G0 Z#105.\n';
-        if(!hkDirekt) s+='G1 X['+X+' + '+R+'] Y'+vy+' F'+fP+'.\n';
+        if(!hkDirekt||(ki>0&&kCapN!==_pCap)) s+='G1 X['+X+' + '+R+'] Y'+vy+' F'+fP+'.\n';
+        _pCap=kCapN;
         s+='N'+nNo+'\n';
         s+='  #107 = #107 - #7\n';
         s+='  IF [#107 LT #106] THEN #107 = #106\n';
@@ -3786,18 +3821,23 @@ function hesapla(){
         var vx=gVX(ri),vy=gVY(ri),voff=gVOff(ri,'b180');
         var baseDer=parseFloat(g.b180d)||0, baseDerV=gVDer(ri,'b180');
         var kList=gKademeList(g,true,op);
+        var _pCap=parseFloat(g.b180c)||0;
         if(tMerkez180) s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n';
         kList.forEach(function(kd,ki){
           var b180z=kd.zOff;
           var zStB180=b180z!==0?('[#111 + '+zV(b180z)+' + #8 + #6]'):'#112';
           var dVarB180=(ki===0||kd.der===baseDer)?baseDerV:('#'+(162+ri*4+(ki-1)));
           var zHdB180=zR(zStB180,dVarB180);
+          var kCap=(kd.cap>0)?kd.cap:(parseFloat(g.b180c)||0), kVo=(kd.cap>0)?'#199':voff;
           s+='(--- B180 '+(gi+1)+'. DELIK'+(kList.length>1?' '+(ki+1)+'. KADEME':'')+(b180z!==0?' [Z ofset:'+b180z+']':'')+' ---)\n';
           s+='#123 = 0\n#109 = '+zHdB180+'  (HEDEF Z)\n';
           if(!tMerkez180 && ki===0) s+='G0 X[#103 - '+vx+' - '+voff+'] Y'+vy+' Z#114.\n';
+          if(kd.cap>0) s+='#198 = '+fm(kd.cap)+'            (KADEME CAPI)\n#199 = [#198 - #11] * 0.5  (KADEME OFFSET)\n';
           s+='G0 Z'+zStB180+'.\n';
-          if(tMerkez180) s+='G1 X[#103 - '+vx+' - '+voff+'] Y'+vy+' F'+tFP180+'.\n';
-          s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB180+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\nG1 Z#108 F'+op.ilr+'.\n'+(op.tYon==='climb'?'G3':'G2')+' I'+voff+' J0.\nIF [#108 GT #109] GOTO '+nNo+'\n';
+          if(!tMerkez180 && ki>0 && kCap!==_pCap) s+='G1 X[#103 - '+vx+' - '+kVo+'] Y'+vy+' F'+tFP180+'.\n';
+          _pCap=kCap;
+          if(tMerkez180) s+='G1 X[#103 - '+vx+' - '+kVo+'] Y'+vy+' F'+tFP180+'.\n';
+          s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB180+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\nG1 Z#108 F'+op.ilr+'.\n'+(op.tYon==='climb'?'G3':'G2')+' I'+kVo+' J0.\nIF [#108 GT #109] GOTO '+nNo+'\n';
           if(tMerkez180) s+='G1 X[#103 - '+vx+'] Y'+vy+' F'+op.ilr+'.\n';
           nNo+=100;
         });
@@ -5804,19 +5844,42 @@ function yuzeyTaramaKod(op,v,taraf){
     s+='#160 = '+fm(kDer)+'            (YT HEDEF DERINLIK)\n';
     s+='#178 = '+kRNok+'                (AKTIF Z - R NOKTASINDAN BASLAR)\n';
     s+='#169 = ['+kRNok+' - [#8 + #6 + #160 + #9]]  (HEDEF Z)\n';
-    s+='G0 Z'+kRNok+'.\n';
-    s+='N'+nNo+'\n';
-    s+='  #178 = #178 - #161\n';
-    s+='  IF [#178 LT #169] THEN #178 = #169\n';
-    s+='  G1 X'+xBas+' Y#154 Z#178 F'+op.ilr+'.\n';
-    s+='  G1 X'+xBit+' Y#156 Z#178 F'+op.ilr+'.\n';
-    s+='  IF [#178 LE #169] GOTO '+(nNo+10)+'\n';
-    s+='  #178 = #178 - #161\n';
-    s+='  IF [#178 LT #169] THEN #178 = #169\n';
-    s+='  G1 X'+xBit+' Y#156 Z#178 F'+op.ilr+'.\n';
-    s+='  G1 X'+xBas+' Y#154 Z#178 F'+op.ilr+'.\n';
-    s+='  IF [#178 GT #169] GOTO '+nNo+'\n';
-    s+='N'+(nNo+10)+'\n\n';
+    if(op.ytRampa){
+      // RAMPALI: Z hat boyunca iner (helisel mantigi); sonda bir duz tur tam derinlikte
+      if(ki>0){ s+='G0 '+guvenli+'\n'; s+='G0 X'+xBas+' Y#154\n'; }
+      s+='G0 Z'+kRNok+'.\n';
+      s+='N'+nNo+'\n';
+      s+='  #199 = #178 - #161\n';
+      s+='  IF [#199 LT #169] THEN #199 = #169\n';
+      s+='  G1 X'+xBit+' Y#156 Z#199 F'+op.ilr+'.\n';
+      s+='  #178 = #199\n';
+      s+='  IF [#178 LE #169] GOTO '+(nNo+20)+'\n';
+      s+='  #199 = #178 - #161\n';
+      s+='  IF [#199 LT #169] THEN #199 = #169\n';
+      s+='  G1 X'+xBas+' Y#154 Z#199 F'+op.ilr+'.\n';
+      s+='  #178 = #199\n';
+      s+='  IF [#178 GT #169] GOTO '+nNo+'\n';
+      s+='  G1 X'+xBit+' Y#156 Z#169 F'+op.ilr+'.   (SON DUZ TUR)\n';
+      s+='  GOTO '+(nNo+10)+'\n';
+      s+='N'+(nNo+20)+'\n';
+      s+='  G1 X'+xBas+' Y#154 Z#169 F'+op.ilr+'.   (SON DUZ TUR)\n';
+      s+='N'+(nNo+10)+'\n\n';
+    } else {
+      s+='G0 Z'+kRNok+'.\n';
+      s+='N'+nNo+'\n';
+      s+='  #178 = #178 - #161\n';
+      s+='  IF [#178 LT #169] THEN #178 = #169\n';
+      s+='  G1 X'+xBas+' Y#154 Z#178 F'+op.ilr+'.\n';
+      s+='  G1 X'+xBit+' Y#156 Z#178 F'+op.ilr+'.\n';
+      s+='  IF [#178 LE #169] GOTO '+(nNo+10)+'\n';
+      s+='  #178 = #178 - #161\n';
+      s+='  IF [#178 LT #169] THEN #178 = #169\n';
+      s+='  G1 X'+xBit+' Y#156 Z#178 F'+op.ilr+'.\n';
+      s+='  G1 X'+xBas+' Y#154 Z#178 F'+op.ilr+'.\n';
+      s+='  IF [#178 GT #169] GOTO '+nNo+'\n';
+      s+='N'+(nNo+10)+'\n\n';
+
+    }
     nNo+=100;
   });
   s+='G0 '+guvenli+'\n';
@@ -6163,7 +6226,8 @@ function gKademeList(g, isB180, op){
     res.push({
       idx: i+1,
       zOff: parseFloat(k.zOff)||0,
-      der: (k.der!=null && k.der!=='') ? parseFloat(k.der) : baseDer
+      der: (k.der!=null && k.der!=='') ? parseFloat(k.der) : baseDer,
+      cap: parseFloat(k.cap)||0
     });
   });
   return res;
