@@ -1035,7 +1035,8 @@ function escapeHtml(t){
 function opAdGuncelle(id){
   var op=O.find(function(o){return o.id===id;});
   if(!op)return;
-  op.ad=(op.tr==='b180'?'B180 ':'B0 ')+(TL[op.tip]||op.tip)+' T'+op.tNo;
+  var _lbl=(TL[op.tip]||op.tip);if((op.tip==='kaba'||op.tip==='final')&&op.kabaMod==='g1')_lbl=_lbl.replace('G86','G1');
+  op.ad=(op.tr==='b180'?'B180 ':'B0 ')+_lbl+' T'+op.tNo;
   renderO();
 }
 
@@ -1622,10 +1623,7 @@ function renderO(){
         h+='<div class="sep"></div><div class="lbl">'+(op.tip==='kaba'?'⚙️ KABA':'✅ FİNAL')+'</div>';
         h+='<div class="row2">';
         h+='<div class="rf"><label>Dip Bekleme (sn)</label><input type="number" value="'+(op.bek||0)+'" step="0.1" onchange="oSet('+oid+',\'bek\',parseFloat(this.value))"></div>';
-        h+='<div class="rf"><label>Dalma Yöntemi</label><select onchange="oSet('+oid+',\'kabaMod\',this.value)">';
-        h+='<option value="g86"'+(kMod==='g86'?' selected':'')+'>Kapalı — Standart G86 Çevrimi (Merkezden)</option>';
-        h+='<option value="g1"'+(kMod==='g1'?' selected':'')+'>Açık — G1 Kontrollü Dalma (Kademe Uyumlu)</option>';
-        h+='</select></div>';
+        h+='<div class="rf"></div>';
         h+='</div>';
       }
       if(op.tip==='rayba'){
@@ -1633,10 +1631,7 @@ function renderO(){
         h+='<div class="sep"></div><div class="lbl">⌀ RAYBA (G85)</div>';
         h+='<div class="row2">';
         h+='<div class="rf"><label>Dip Bekleme (sn)</label><input type="number" value="'+(op.bek||0)+'" step="0.1" onchange="oSet('+oid+',\'bek\',parseFloat(this.value))"></div>';
-        h+='<div class="rf"><label>Dalma Yöntemi</label><select onchange="oSet('+oid+',\'raybaMod\',this.value)">';
-        h+='<option value="g85"'+(rMod==='g85'?' selected':'')+'>Kapalı — Standart G85 Çevrimi (Merkezden)</option>';
-        h+='<option value="g1"'+(rMod==='g1'?' selected':'')+'>Açık — G1 Kontrollü Dalma / Geri Çıkış</option>';
-        h+='</select></div>';
+        h+='<div class="rf"></div>';
         h+='</div>';
       }
       if(op.tip==='matkap'){
@@ -1779,8 +1774,10 @@ function renderO(){
       }
       if(OP_GRUP.kaba.indexOf(op.tip)>=0){
         h+='<div class="row2">';
-        h+='<div class="rf"><label>Çevrim</label><select onchange="oSet('+oid+',\'tip\',this.value);opAdGuncelle('+oid+')">'
-          +[['kaba','G86 - Kaba'],['final','G86 - Final'],['rayba','G85 - Rayba'],['matkap','G81 / G83 - Matkap'],['udrill','G83 - U-Drill'],['fineboring','G76 - İnce Delik (Fine Boring)']].map(function(c){return '<option value="'+c[0]+'"'+(op.tip===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></div>';
+        if(op.tip==='rayba'&&op.raybaMod==='g1')op.raybaMod='g85';   // G1 rayba secenegi kaldirildi
+        var _cKey=((op.tip==='kaba'||op.tip==='final')&&op.kabaMod==='g1')?op.tip+':g1':op.tip;
+        h+='<div class="rf"><label>Çevrim Yöntemi</label><select onchange="cevrimSec('+oid+',this.value)">'
+          +[['kaba','G86 - Kaba'],['final','G86 - Final'],['rayba','G85 - Rayba'],['kaba:g1','G1 Kontrollü Dalma - Kaba'],['final:g1','G1 Kontrollü Dalma - Final'],['matkap','G81 / G83 - Matkap'],['udrill','G83 - U-Drill'],['fineboring','G76 - İnce Delik (Fine Boring)']].map(function(c){return '<option value="'+c[0]+'"'+(_cKey===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></div>';
         if(op.tip==='fineboring') h+='<div class="rf"><label>G76 Kaçırma Q (mm)</label><input type="number" value="'+(op.fbQ!=null?op.fbQ:0.1)+'" step="0.01" onchange="oSet('+oid+',\'fbQ\',parseFloat(this.value)||0)"></div>';
         else h+='<div class="rf"></div>';
         h+='</div>';
@@ -1939,6 +1936,11 @@ function oSetGrup(opId,gId,checked){
   else{op.gruplar=op.gruplar.filter(function(x){return x!==gId;});}
   renderO();
 }
+function cevrimSec(id,val){id=parseInt(id);var op=O.find(function(o){return o.id===id;});if(!op)return;
+  var p=val.split(':');op.tip=p[0];
+  if(p[0]==='kaba'||p[0]==='final')op.kabaMod=p[1]||'g86';
+  if(p[0]==='rayba')op.raybaMod=p[1]||'g85';
+  opAdGuncelle(id);renderO();autoOpenDetails();}
 function oSet(id,k,v){id=parseInt(id);var op=O.find(function(o){return o.id===id;});if(op){op[k]=v;renderO();if(k==='tip')autoOpenDetails();}}
 function oSetSilent(id,k,v){id=parseInt(id);var op=O.find(function(o){return o.id===id;});if(op){op[k]=v;}}
 
@@ -2474,15 +2476,15 @@ function hesapla(){
               var rB0K=kd.zOff!==0?('['+zV(kd.zOff)+' + #8 + #6]'):'#115';
               var zbK=zR(rB0K,derV);
               s+='(--- '+(idx+1)+'. DELIK'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
-              if(ki===0) s+='G0 X'+vx+' Y'+vy+' Z#116.\n';
+              if(ki===0){ s+='G0 X'+vx+' Y'+vy+' Z#116.\n'; if(idx>0) s+='M3 S'+op.dev+'\nM8\n'; }
               s+='G0 Z'+rB0K+'.\n';
               s+='G1 Z'+zbK+' F'+op.ilr+'.\n';
               if(op.bek>0) s+='G4 X'+op.bek+'.\n';
             });
-            s+='G0 Z#116.\n\n';
+            s+='M5\nM9\nG0 Z#116.\n\n';
           });
         }
-        s+='M9\n';
+        if(kMod==='g86') s+='M9\n';
       }
     } else if(op.tip==='rayba'){
       var gListR=G;
@@ -3371,15 +3373,15 @@ function hesapla(){
               var rK180=kd.zOff!==0?('[#111 + '+zV(kd.zOff)+' + #8 + #6]'):'#112';
               var zbK180=kd.zOff!==0?zR(rK180,derV):zR(r180(op),derV);
               s+='(--- B180 '+(idx+1)+'. DELIK'+(kList.length>1?' '+(ki+1)+'. KADEME [Z ofset:'+kd.zOff+']':'')+' ---)\n';
-              if(ki===0) s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n';
+              if(ki===0){ s+='G0 X[#103 - '+vx+'] Y'+vy+' Z#114.\n'; if(idx>0) s+='M3 S'+op.dev+'\nM8\n'; }
               s+='G0 Z'+rK180+'.\n';
               s+='G1 Z'+zbK180+' F'+op.ilr+'.\n';
               if(op.bek>0) s+='G4 X'+op.bek+'.\n';
             });
-            s+='G0 Z#114.\n\n';
+            s+='M5\nM9\nG0 Z#114.\n\n';
           });
         }
-        s+='M9\n';
+        if(kMod==='g86') s+='M9\n';
       }
     } else if(op.tip==='rayba'){
       var gListR=op.gruplar&&op.gruplar.length>0?G.filter(function(g){return op.gruplar.some(function(x){return (x.id||x)===g.id;});}):(op.grupId>0?G.filter(function(g){return g.id===op.grupId;}):G);
