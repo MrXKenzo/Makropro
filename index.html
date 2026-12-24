@@ -1346,7 +1346,7 @@ function egimliZikzakKod(op, isB180) {
   var baseOff = egNum(op, 'ytZOfset', 0);
   var baseDer = egNum(op, 'egDer', 30);
   var yon    = isB180 ? 'B180' : 'B0';
-  var nSayac = isB180 ? 200 : 100;
+  var nSayac = nNo;   // program genelindeki ortak etiket sayaci (digerleriyle cakismasin)
 
   var kademeler = [{ zOff: baseOff, der: baseDer }];
   if (op.egKademeler && op.egKademeler.length > 0) {
@@ -1480,6 +1480,7 @@ function egimliZikzakKod(op, isB180) {
 
   s += 'G0 Z' + gRef + '.\n';
   s += 'M9\n';
+  nNo = (Math.floor(nSayac / 100) + 1) * 100;   // sonraki operasyon yeni yuzluge gecsin
   return s;
 }
 
