@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>CNC Makro Pro v10</title>
+<title>CNC Makro Pro v12</title>
 <meta name="description" content="Challenger HBM CNC Makro Program Üretici">
 <meta name="theme-color" content="#0a0e1a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -73,7 +73,7 @@
     var startUrl=location.href.split('#')[0];
     var scopeUrl=location.origin && location.origin!=='null' ? location.origin+'/' : './';
     var manifest={
-      name:'CNC Makro Pro v10',
+      name:'CNC Makro Pro v12',
       short_name:'CNC Makro',
       description:'Challenger HBM CNC Makro Program Üretici',
       start_url:startUrl,
@@ -397,7 +397,7 @@ input[type=range]{width:100%;accent-color:var(--ac);}
   <div class="logo">
     <div class="logo-icon">⚙️</div>
     <div>
-      <div class="logo-text">CNC<span>MAKRO</span> <span class="logo-ver">V10</span></div>
+      <div class="logo-text">CNC<span>MAKRO</span> <span class="logo-ver">V12</span></div>
     </div>
   </div>
   <div class="hbtns">
@@ -433,59 +433,104 @@ input[type=range]{width:100%;accent-color:var(--ac);}
 </div>
 <div class="card">
   <div class="ctit">🏭 MAKİNA PROFİLİ</div>
-  <div class="row"><label>Makina Adı</label><input type="text" id="mAd" value="CHALLENGER HBM" oninput="updateStats()"></div>
-  <div class="row"><label>Program No (O)</label><input type="number" id="mNo" value="1" min="1"></div>
-  <div class="row"><label>Parça Notu</label><input type="text" id="mNot" placeholder="SOL KAPAK"></div>
-  <div class="row"><label>Makina Z Sıfırı</label><input type="number" id="mZ" value="1247" step="0.001"></div>
-  <div class="row"><label>Makina X Sıfırı</label><input type="number" id="mX" value="1515.800" step="0.001"></div>
+  <div class="row"><label>Makina Adı</label><input type="text" id="mAd" value="CHALLENGER HBM" style="width:210px" oninput="updateStats()"></div>
+  <div class="row"><label>Program No (O)</label><input type="number" id="mNo" value="1" min="1" style="width:210px"></div>
+  <div class="row"><label>Parça Notu</label><input type="text" id="mNot" placeholder="SOL KAPAK" style="width:210px"></div>
+  <div class="row"><label>Makina Z Sıfırı</label><input type="number" id="mZ" value="1247" step="0.001" style="width:210px"></div>
+  <div class="row"><label>Makina X Sıfırı</label><input type="number" id="mX" value="1515.800" step="0.001" style="width:210px"></div>
   <div class="row"><label>Tezgah Markası</label>
-    <select id="mMarka">
+    <select id="mMarka" style="width:210px">
       <option value="microcut" selected>Microcut (Makina Sıfırı + G54)</option>
       <option value="doosan">Doosan (Direkt G54)</option>
     </select>
   </div>
   <div class="sep"></div>
-  <div class="lbl">⚙️ PROGRAM SEÇENEKLERİ</div>
-  <div class="row"><label>Makina Tipi</label>
-    <select id="mTip" onchange="mTipDegis()" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
-      <option value="yatay">Yatay İşleme (HBM)</option>
-      <option value="dik">Dik İşleme (VMC)</option>
+  <div class="lbl">🧩 POST-PROCESSOR PROFİLİ</div>
+  <div class="row"><label>Kontrol Ünitesi</label>
+    <select id="mPostProc" onchange="postProcSec()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--ac);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="fanuc_hbm" selected>Fanuc / Microcut HBM</option>
+      <option value="haas">Haas (NGC / UMC / VF)</option>
+      <option value="siemens">Siemens Sinumerik 840D</option>
+      <option value="mazak">Mazak Mazatrol (ISO/EIA)</option>
+      <option value="doosan_vmc">Doosan / Fanuc VMC</option>
     </select>
   </div>
-  <div class="row"><label>B Konumlama (Yatay)</label>
-    <select id="mBKonum" onchange="try{localStorage.setItem('cncBKonum',this.value)}catch(e){}" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
-      <option value="std">M11 · G0 B · G4 · M10</option>
-      <option value="makro">Makro: M100 / M101</option>
+  <div class="row"><label>Dosya Uzantısı</label>
+    <select id="mExt" onchange="postProcPreview()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="TAP" selected>.TAP</option>
+      <option value="NC">.NC</option>
+      <option value="MPF">.MPF (Siemens)</option>
+      <option value="CNC">.CNC</option>
+      <option value="EIA">.EIA (Mazak)</option>
+      <option value="TXT">.TXT</option>
     </select>
   </div>
-  <div class="row" id="nSatirRow" style="display:none"><label>N Satır Numarası</label>
-    <select id="mNSatir" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+  <div class="row"><label>Hızlı/Kontur Modu</label>
+    <select id="mAiMod" onchange="postProcPreview()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="auto" selected>Profile Göre Otomatik</option>
+      <option value="g51">G5.1 Q1 (Fanuc AI Kontur)</option>
+      <option value="g187">G187 P2 (Haas Smooth)</option>
+      <option value="g64">G64 (Siemens / ISO Sürekli)</option>
+      <option value="none">Kapalı</option>
+    </select>
+  </div>
+  <div class="row"><label>Satır Sonu (;)</label>
+    <select id="mNokVir" onchange="postProcPreview()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="0">Kapalı</option>
+      <option value="1" selected>Açık (;)</option>
+    </select>
+  </div>
+  <div class="row" id="mNEnableRow"><label>N Satır Numaralama</label>
+    <select id="mNEnable" onchange="postProcPreview()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="auto" selected>Profile Göre Otomatik</option>
+      <option value="1">Açık</option>
+      <option value="0">Kapalı</option>
+    </select>
+  </div>
+  <div class="row" id="nSatirRow"><label>N Artış Adımı</label>
+    <select id="mNSatir" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
       <option value="10">N10, N20, N30...</option>
       <option value="5">N5, N10, N15...</option>
       <option value="1">N1, N2, N3...</option>
     </select>
   </div>
-  <div class="row" style="display:none"><label>Satır Sonu Noktalı Virgül</label>
-    <select id="mNokVir" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
-      <option value="0">Kapalı (Yatay)</option>
-      <option value="1">Açık (;)</option>
+  <div class="row"><label>Değişken Formatı</label>
+    <select id="mVarFmt" onchange="postProcPreview()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="fanuc" selected>#100 (Fanuc/Haas/Mazak)</option>
+      <option value="siemens">R100 (Siemens 840D)</option>
+    </select>
+  </div>
+  <div id="ppPreview" class="info" style="font-family:monospace;font-size:0.72em;line-height:1.5;white-space:pre-wrap;margin-top:6px"></div>
+  <div class="sep"></div>
+  <div class="lbl">⚙️ PROGRAM SEÇENEKLERİ</div>
+  <div class="row"><label>Makina Tipi</label>
+    <select id="mTip" onchange="mTipDegis()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="yatay">Yatay İşleme (HBM)</option>
+      <option value="dik">Dik İşleme (VMC)</option>
+    </select>
+  </div>
+  <div class="row"><label>B Konumlama (Yatay)</label>
+    <select id="mBKonum" onchange="try{localStorage.setItem('cncBKonum',this.value)}catch(e){};postProcPreview()" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+      <option value="std">M11 · G0 B · G4 · M10</option>
+      <option value="haas_b">M11 · G0 B · M10 (G4 yok)</option>
+      <option value="makro">Makro: M100 / M101</option>
     </select>
   </div>
   <div class="row" style="display:none" id="w0row"><label>W Ekseni</label>
-    <select id="mW0" style="width:140px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
+    <select id="mW0" style="width:210px;padding:7px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.84em;outline:none">
       <option value="0">Yok</option>
       <option value="1">W0. Ekle (G0 G90 satırına)</option>
     </select>
   </div>
-  <div class="btn-row">
-    <div class="row" style="margin-bottom:8px">
-    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85em">
-      <input type="checkbox" id="hesapSadeceBasta" onchange="if(typeof render==='function')render()" style="width:15px;height:15px;cursor:pointer">
+  <div class="row" style="margin:10px 0">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84em;color:var(--tx)">
+      <input type="checkbox" id="hesapSadeceBasta" onchange="if(typeof render==='function')render()" style="width:16px;height:16px;cursor:pointer;flex:0 0 auto">
       <span>Hesaplar sadece programa başında (tek seferlik)</span>
     </label>
   </div>
-  <button class="btn o sm" onclick="makinaKaydet()">💾 Makina Kaydet</button>
-    <button class="btn o sm" onclick="showM('mm');renderML()">📂 Makina Yükle</button>
+  <div class="btn-row">
+    <button class="btn o sm" style="width:100%;padding:9px" onclick="makinaKaydet()">💾 Makina Kaydet</button>
+    <button class="btn o sm" style="width:100%;padding:9px" onclick="showM('mm');renderML()">📂 Makina Yükle</button>
   </div>
 </div>
 
@@ -595,7 +640,11 @@ input[type=range]{width:100%;accent-color:var(--ac);}
       <option value="yarimU">Yarım Delik U</option>
       <option value="yuzeyTarama">Hat Tarama (Düz / Eğimli seçenekli)</option>
       <option value="agizBicagi">Ağız Bıçağı Tarama</option>
-      <option value="pocket">Cep Frezeleme</option>
+      <option value="pocket">Dikdörtgen Cep Frezeleme (Pocket)</option>
+      <option value="daireCep">Dairesel Cep (Spiral Pocket)</option>
+      <option value="pah">Pah Kırma (Chamfer G2/G3)</option>
+      <option value="pcd">PCD Delik Çemberi (Bolt Circle)</option>
+      <option value="matris">Delik Matrisi (Grid Pattern)</option>
     </select>
     <select id="yeniTr" style="width:80px;background:var(--bg);border:1px solid var(--br);border-radius:4px;color:var(--tx);padding:5px 8px">
       <option value="b0">B0</option><option value="b180">B180</option>
@@ -630,7 +679,7 @@ input[type=range]{width:100%;accent-color:var(--ac);}
   <textarea id="progEditor" style="display:none;width:100%;min-height:420px;background:#000;border:1px solid var(--bd);border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:0.67em;color:#00ff88;line-height:1.6;resize:vertical;outline:none;white-space:pre" spellcheck="false" oninput="sonProg=this.value"></textarea>
   <div class="btn-row" style="margin-top:10px">
     <button class="btn" onclick="kopyala()">📋 Kopyala</button>
-    
+    <button class="btn g" onclick="hesapla()">🔢 Yeniden Oluştur</button>
   </div>
   <div class="btn-row" style="margin-top:6px">
     <button class="btn o" onclick="gecEkle()">💾 Geçmişe Ekle</button>
@@ -641,10 +690,64 @@ input[type=range]{width:100%;accent-color:var(--ac);}
   <div class="ctit">✅ G-KOD VALİDATOR</div>
   <div id="validatorOut"></div>
 </div>
+<div class="card" id="tyCard" style="display:none">
+  <div class="ctit">✅ PROGRAM KONTROLÜ</div>
+  <div id="tyUyari" style="margin:6px 0"></div>
+</div>
 </div>
 
 <!-- ===== PAGE 5: SİMÜLASYON ===== -->
 <div class="pg" id="pg5">
+<div class="card">
+  <div class="ctit">🎬 TAKIM YOLU SİMÜLASYONU
+    <button class="btn o sm" onclick="simFit()" style="margin-left:auto" title="Ekrana sığdır">⌖ Sığdır</button>
+    <button class="btn g sm" onclick="simReload()">↻ Yenile</button>
+  </div>
+  <div class="row2" style="margin-bottom:6px">
+    <div class="rf">
+      <label>Görünüm</label>
+      <select id="simView" onchange="simDraw()">
+        <option value="xy" selected>XY (Ön Görünüş)</option>
+        <option value="xz">XZ (Üst Görünüş)</option>
+        <option value="yz">YZ (Yan Görünüş)</option>
+        <option value="iso">ISO 3D (İzometrik)</option>
+      </select>
+    </div>
+    <div class="rf">
+      <label>B Ekseni Filtresi</label>
+      <select id="simBFilter" onchange="simDraw()">
+        <option value="all" selected>Tümü (B0 + B180)</option>
+        <option value="0">Sadece B0</option>
+        <option value="180">Sadece B180</option>
+      </select>
+    </div>
+  </div>
+  <canvas id="simCanvas" width="600" height="360" style="width:100%;height:340px;background:#050811;border:1px solid var(--bd);border-radius:8px;display:block;cursor:grab"></canvas>
+  <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap">
+    <button class="btn o sm" onclick="simReset()">⏮</button>
+    <button class="btn g sm" id="simPlayBtn" onclick="simTogglePlay()">▶ Oynat</button>
+    <button class="btn o sm" onclick="simStep(1)">⏭</button>
+    <input type="range" id="simSlider" min="0" max="0" value="0" oninput="simSeek(parseInt(this.value))" style="flex:1;min-width:120px;accent-color:var(--ac)">
+    <select id="simSpeed" style="width:74px;padding:4px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);font-size:0.76em">
+      <option value="0.25">0.25x</option>
+      <option value="1" selected>1x</option>
+      <option value="3">3x</option>
+      <option value="10">10x</option>
+      <option value="40">40x</option>
+    </select>
+  </div>
+  <div id="simReadout" style="margin-top:8px;background:#000;border:1px solid var(--bd);border-radius:7px;padding:8px 10px;font-family:'Courier New',monospace;font-size:0.74em;color:var(--tx2);line-height:1.5">
+    Program oluşturulduğunda takım yolu burada çizilir.
+  </div>
+  <div class="sim-legend">
+    <div class="sim-leg-item"><span class="sim-dot" style="background:#f59e0b"></span>G0 Hızlı</div>
+    <div class="sim-leg-item"><span class="sim-dot" style="background:#00e5ff"></span>G1 Kesme</div>
+    <div class="sim-leg-item"><span class="sim-dot" style="background:#00ff88"></span>G2/G3 Yay</div>
+    <div class="sim-leg-item"><span class="sim-dot" style="background:#ff66aa"></span>Delik Çevrimi</div>
+    <div class="sim-leg-item"><span class="sim-dot" style="background:#ffffff"></span>Takım</div>
+  </div>
+  <div id="simStats" style="margin-top:6px;font-size:0.74em;color:var(--tx3);display:grid;grid-template-columns:1fr 1fr;gap:4px"></div>
+</div>
 <div class="card">
   <div class="ctit">🎯 HESAP DETAYLARI</div>
   <div class="row2" style="margin-bottom:8px"><div class="rf"><label>#999 Absolute Z</label><input type="number" id="simV999" value="" step="0.001" placeholder="Makina Z değeri" oninput="var e=document.getElementById('v999');if(e)e.value=this.value;renderSim()"></div><div class="rf"><label>#10 Parça Genişliği</label><input type="number" id="simV10" value="" step="0.1" placeholder="Parça genişliği" oninput="document.getElementById('v10').value=this.value;renderSim()"></div></div>
@@ -736,7 +839,7 @@ input[type=range]{width:100%;accent-color:var(--ac);}
 <div id="dxfPane1" style="display:none">
 <div class="card">
   <div class="ctit">🟦 YÜZEY TARAMA G-KOD ÜRETİCİ</div>
-  <div class="info">Düz yüzey tarama — freze X ekseninde ileri-geri giderek alanı talar.</div>
+  <div class="info">Düz yüzey tarama — freze X ekseninde ileri-geri giderek alanı tarar.</div>
 
   <!-- MOD SEÇİM -->
   <div class="lbl">📐 ALAN TANIM YÖNTEMİ</div>
@@ -1093,14 +1196,171 @@ function toast(msg,type){
   setTimeout(function(){t.classList.remove('show');},2500);
 }
 
+// ===== POST-PROCESSOR PROFİLLERİ =====
+var POST_PROFILES={
+  fanuc_hbm:{
+    ad:'Fanuc / Microcut HBM',
+    ext:'TAP',
+    tip:'yatay',
+    marka:'microcut',
+    bKonum:'std',
+    aiMod:'g51',
+    nokVir:0,
+    nSatir:false,
+    varFmt:'fanuc',
+    startMark:'%',
+    endMark:'%',
+    commentStyle:'paren',
+    header:function(v){return 'O'+v.mNo+'('+v.mAd+')'+(v.mNot?' ('+v.mNot+')':'')+' (.'+(v.mExt||'TAP')+')\nG90 G80 G40\nG0 G90 G54'+(v.mTip==='dik'?'':'  W0.');},
+    footer:function(v){return v.mTip==='dik'?'M5\nG91 G28 Z0\nG91 G28 Y0\nM30':'M5\nM11\nG91 G28 Z0\nG91 G28 Y0\nG91 G28 B0\nM30';},
+    toolChange:function(tNo){return 'M6 T'+tNo;},
+    bMove:function(tr,bMode){
+      if(bMode==='makro')return tr==='b0'?'M100(B0)':'M101(B180)';
+      if(bMode==='haas_b')return 'M11\nG0 '+(tr==='b0'?'B0':'B180')+'.\nM10';
+      return 'M11\nG0 '+(tr==='b0'?'B0':'B180')+'.\nG4 X1\nM10';
+    },
+    aiLine:function(mode,isDis){
+      if(mode==='none')return '';
+      if(mode==='g187')return 'G187 P'+(isDis?'1':'2')+' (HAAS SMOOTH)';
+      if(mode==='g64')return isDis?'G60 (HASSAS DURUS)':'G64 (SUREKLI YOL)';
+      return 'G5.1 Q'+(isDis?'0':'1');
+    }
+  },
+  haas:{
+    ad:'Haas (NGC / UMC / VF)',
+    ext:'NC',
+    tip:'dik',
+    marka:'doosan',
+    bKonum:'haas_b',
+    aiMod:'g187',
+    nokVir:1,
+    nSatir:true,
+    varFmt:'fanuc',
+    startMark:'%',
+    endMark:'%',
+    commentStyle:'paren',
+    header:function(v){return 'O'+String(v.mNo||1).padStart(5,'0')+' ('+v.mAd+(v.mNot?' - '+v.mNot:'')+')\nG00 G17 G40 G49 G80 G90\nG54';},
+    footer:function(v){return 'M05\nG91 G28 Z0.\nG28 Y0.\nG90\nM30';},
+    toolChange:function(tNo){return 'T'+tNo+' M06';},
+    bMove:function(tr,bMode){return bMode==='makro'?(tr==='b0'?'M100 (B0)':'M101 (B180)'):('M11\nG00 '+(tr==='b0'?'B0.':'B180.')+'\nM10');},
+    aiLine:function(mode,isDis){
+      if(mode==='none')return '';
+      if(mode==='g51')return 'G5.1 Q'+(isDis?'0':'1');
+      if(mode==='g64')return isDis?'G60':'G64';
+      return 'G187 P'+(isDis?'1':'2');
+    }
+  },
+  siemens:{
+    ad:'Siemens Sinumerik 840D',
+    ext:'MPF',
+    tip:'yatay',
+    marka:'doosan',
+    bKonum:'haas_b',
+    aiMod:'g64',
+    nokVir:0,
+    nSatir:true,
+    varFmt:'siemens',
+    startMark:'',
+    endMark:'',
+    commentStyle:'semi',
+    header:function(v){return '; '+v.mAd+(v.mNot?' - '+v.mNot:'')+' (O'+v.mNo+')\nG54 G90 G17 G40 G60\nG64';},
+    footer:function(v){return 'M5\nSUPA G0 Z0 D0\nSUPA G0 Y0 D0\nM30';},
+    toolChange:function(tNo){return 'T'+tNo+' D1 M6';},
+    bMove:function(tr){return 'M11\nG0 '+(tr==='b0'?'B0':'B180')+'\nM10';},
+    aiLine:function(mode,isDis){
+      if(mode==='none')return '';
+      if(mode==='g51')return 'G5.1 Q'+(isDis?'0':'1');
+      if(mode==='g187')return 'G187 P'+(isDis?'1':'2');
+      return isDis?'G60':'G64';
+    }
+  },
+  mazak:{
+    ad:'Mazak Mazatrol (ISO/EIA)',
+    ext:'EIA',
+    tip:'yatay',
+    marka:'doosan',
+    bKonum:'std',
+    aiMod:'g64',
+    nokVir:1,
+    nSatir:false,
+    varFmt:'fanuc',
+    startMark:'%',
+    endMark:'%',
+    commentStyle:'paren',
+    header:function(v){return 'O'+v.mNo+' ('+v.mAd+(v.mNot?' - '+v.mNot:'')+')\nG17 G40 G80 G90 G94\nG54';},
+    footer:function(v){return 'M05\nG91 G28 Z0.\nG28 Y0.\nG90\nM30';},
+    toolChange:function(tNo){return 'T'+tNo+' M06';},
+    bMove:function(tr,bMode){return bMode==='makro'?(tr==='b0'?'M100(B0)':'M101(B180)'):('M11\nG0 '+(tr==='b0'?'B0.':'B180.')+'\nG4 X0.5\nM10');},
+    aiLine:function(mode,isDis){
+      if(mode==='none')return '';
+      if(mode==='g51')return 'G5.1 Q'+(isDis?'0':'1');
+      if(mode==='g187')return 'G187 P'+(isDis?'1':'2');
+      return isDis?'G61':'G64';
+    }
+  },
+  doosan_vmc:{
+    ad:'Doosan / Fanuc VMC',
+    ext:'NC',
+    tip:'dik',
+    marka:'doosan',
+    bKonum:'std',
+    aiMod:'g51',
+    nokVir:1,
+    nSatir:true,
+    varFmt:'fanuc',
+    startMark:'%',
+    endMark:'%',
+    commentStyle:'paren',
+    header:function(v){return 'O'+v.mNo+'('+v.mAd+')'+(v.mNot?' ('+v.mNot+')':'')+'\nG90 G80 G40 G17\nG0 G90 G54';},
+    footer:function(v){return 'M5\nG91 G28 Z0.\nG91 G28 Y0.\nG90\nM30';},
+    toolChange:function(tNo){return 'M6 T'+tNo;},
+    bMove:function(){return '';},
+    aiLine:function(mode,isDis){
+      if(mode==='none')return '';
+      if(mode==='g187')return 'G187 P'+(isDis?'1':'2');
+      if(mode==='g64')return isDis?'G60':'G64';
+      return 'G5.1 Q'+(isDis?'0':'1');
+    }
+  }
+};
+function getPostProc(id){return POST_PROFILES[id]||POST_PROFILES.fanuc_hbm;}
+function postProcSec(){
+  var pid=(document.getElementById('mPostProc')||{}).value||'fanuc_hbm';
+  var pp=getPostProc(pid);
+  var eExt=document.getElementById('mExt');if(eExt)eExt.value=pp.ext;
+  var eTip=document.getElementById('mTip');if(eTip)eTip.value=pp.tip;
+  var eMarka=document.getElementById('mMarka');if(eMarka)eMarka.value=pp.marka;
+  var eB=document.getElementById('mBKonum');if(eB)eB.value=pp.bKonum;
+  var eNv=document.getElementById('mNokVir');if(eNv)eNv.value=pp.nokVir?'1':'0';
+  var eVf=document.getElementById('mVarFmt');if(eVf)eVf.value=pp.varFmt;
+  var eAi=document.getElementById('mAiMod');if(eAi)eAi.value='auto';
+  var eNe=document.getElementById('mNEnable');if(eNe)eNe.value='auto';
+  try{localStorage.setItem('cncPostProc',pid);}catch(e){}
+  mTipDegis();
+  postProcPreview();
+  toast('🧩 Profil: '+pp.ad,'');
+}
+function postProcPreview(){
+  var el=document.getElementById('ppPreview');if(!el)return;
+  var v=getV();var pp=getPostProc(v.mPostProc);
+  var aiM=v.mAiMod==='auto'?pp.aiMod:v.mAiMod;
+  var useN=v.mNEnable==='auto'?pp.nSatir:(v.mNEnable==='1');
+  var aiSample=pp.aiLine(aiM,false)||'(Kapalı)';
+  var bSample=v.mTip==='dik'?'(VMC - B ekseni yok)':(pp.bMove('b180',v.bKonum)||'(Yok)').replace(/\n/g,' / ');
+  el.textContent='Profil: '+pp.ad+' (.'+v.mExt+')\n'
+    +'Takım: '+pp.toolChange(1)+'  |  Kontur: '+aiSample+'\n'
+    +'B180: '+bSample+'\n'
+    +'Satır No: '+(useN?'Açık (N'+v.mNSatir+'...)':'Kapalı')+'  |  ";" sonu: '+(v.mNokVir?'Açık':'Kapalı')+'  |  Değişken: '+(v.mVarFmt==='siemens'?'R100':'#100');
+}
+
 function mTipDegis(){
   var tip=document.getElementById('mTip').value;
   var row=document.getElementById('nSatirRow');
-  if(row)row.style.display=tip==='dik'?'flex':'none';
-  // Dik makinada noktalı virgül varsayılan açık
-  var nv=document.getElementById('mNokVir');
-  if(nv&&tip==='dik')nv.value='1';
-  else if(nv&&tip==='yatay')nv.value='0';
+  var pp=getPostProc((document.getElementById('mPostProc')||{}).value||'fanuc_hbm');
+  var ne=(document.getElementById('mNEnable')||{}).value||'auto';
+  var useN=ne==='auto'?(tip==='dik'||pp.nSatir):(ne==='1');
+  if(row)row.style.display=useN?'flex':'none';
+  postProcPreview();
 }
 
 function updateStats(){
@@ -1112,17 +1372,24 @@ function updateStats(){
 function getV(){
   var mTipEl=document.getElementById('mTip'),mNSatirEl=document.getElementById('mNSatir'),mNokVirEl=document.getElementById('mNokVir'),mW0El=document.getElementById('mW0');
   var hsbEl=document.getElementById('hesapSadeceBasta');
-  var yKEl=document.getElementById('yKalici');return{hesapSadeceBasta:hsbEl?hsbEl.checked:false,yKalici:yKEl?yKEl.checked:false,v999:(rn('v999')||rn('simV999')),v2:rn('v2'),v3:rn('v3'),v23:parseFloat(rn('v23')||0),v24:parseFloat(rn('v24')||0),v25:parseFloat(rn('v25')||0),v26:rn('v26'),v27:rn('v27'),v28:rn('v28'),v29:rn('v29'),v40:rn('v40'),v41:rn('v41'),v42:rn('v42'),v43:rn('v43'),v36:rn('v36'),v37:rn('v37'),v38:rn('v38'),v39:rn('v39'),v6:rn('v6'),v116:parseFloat(rn('v116')||600),v7:parseFloat(rn('v7')||0),v8:rn('v8'),v9:rn('v9'),v10:rn('v10'),v11:parseFloat(rn('v11')||0),v13:rn('v13'),v14:rn('v14'),v21:parseFloat(rn('v21')||2.5),v15:rn('v15'),v16:rn('v16'),v17:rn('v17'),v18:rn('v18'),v19:rn('v19'),mZ:rn('mZ'),mX:rn('mX'),mMarka:(document.getElementById('mMarka')?document.getElementById('mMarka').value:'microcut'),mNo:rn('mNo')||1,mAd:rs('mAd'),mNot:rs('mNot'),emn:parseFloat(rn('vEmn'))||2,gp:5,
+  var yKEl=document.getElementById('yKalici');
+  var ppId=(document.getElementById('mPostProc')||{}).value||'fanuc_hbm';
+  var ppExt=(document.getElementById('mExt')||{}).value||getPostProc(ppId).ext;
+  var aiMod=(document.getElementById('mAiMod')||{}).value||'auto';
+  var nEn=(document.getElementById('mNEnable')||{}).value||'auto';
+  var varFmt=(document.getElementById('mVarFmt')||{}).value||'fanuc';
+  return{hesapSadeceBasta:hsbEl?hsbEl.checked:false,yKalici:yKEl?yKEl.checked:false,v999:(rn('v999')||rn('simV999')),v2:rn('v2'),v3:rn('v3'),v23:parseFloat(rn('v23')||0),v24:parseFloat(rn('v24')||0),v25:parseFloat(rn('v25')||0),v26:rn('v26'),v27:rn('v27'),v28:rn('v28'),v29:rn('v29'),v40:rn('v40'),v41:rn('v41'),v42:rn('v42'),v43:rn('v43'),v36:rn('v36'),v37:rn('v37'),v38:rn('v38'),v39:rn('v39'),v6:rn('v6'),v116:parseFloat(rn('v116')||600),v7:parseFloat(rn('v7')||0),v8:rn('v8'),v9:rn('v9'),v10:rn('v10'),v11:parseFloat(rn('v11')||0),v13:rn('v13'),v14:rn('v14'),v21:parseFloat(rn('v21')||2.5),v15:rn('v15'),v16:rn('v16'),v17:rn('v17'),v18:rn('v18'),v19:rn('v19'),mZ:rn('mZ'),mX:rn('mX'),mMarka:(document.getElementById('mMarka')?document.getElementById('mMarka').value:'microcut'),mNo:rn('mNo')||1,mAd:rs('mAd'),mNot:rs('mNot'),emn:parseFloat(rn('vEmn'))||2,gp:5,
     mTip:mTipEl?mTipEl.value:'yatay',
     bKonum:(document.getElementById('mBKonum')||{}).value||'std',
     mNSatir:mNSatirEl?parseInt(mNSatirEl.value)||10:10,
-    mNokVir:true,
-    mW0:mTipEl?(mTipEl.value==='dik'?false:true):true
+    mNokVir:mNokVirEl?mNokVirEl.value==='1':false,
+    mW0:mTipEl?(mTipEl.value==='dik'?false:true):true,
+    mPostProc:ppId,mExt:ppExt,mAiMod:aiMod,mNEnable:nEn,mVarFmt:varFmt
   };
 }
 
 
-(function(){try{var k=localStorage.getItem('cncBKonum');if(k)document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('mBKonum');if(e)e.value=k;});}catch(e){}})();
+(function(){try{var k=localStorage.getItem('cncBKonum');var p=localStorage.getItem('cncPostProc');document.addEventListener('DOMContentLoaded',function(){if(p){var pe=document.getElementById('mPostProc');if(pe)pe.value=p;}if(k){var e=document.getElementById('mBKonum');if(e)e.value=k;}postProcPreview();});}catch(e){}})();
 // ===== TABS =====
 function goTab(n){
   var pgMap={0:0,1:1,2:2,3:4,4:5,5:6,6:7,7:8,8:9};
@@ -1191,11 +1458,19 @@ function mkop(id,tip,tr,tNo,dev,ilr,ad,grupId){
     // Eğimli yüzey (hedefe kilitli) - referans yol noktaları Y farkı egRefYF iken ölçülür
     egYfark:0, egMesafe:420, egRefYF:0.022, egRefBasX:254.027, egRefBasY:98.704, egRefBitX:473.537, egRefBitY:99.658,
     egDer:30, egPaso:1, egFeed:3000,
+    // PCD Delik Çemberi (Bolt Circle)
+    pcdX:0, pcdY:0, pcdCap:150, pcdAdet:6, pcdBasAci:0, pcdAdimAci:0, pcdDer:25, pcdCevrim:'G83', pcdQ:5, pcdHatve:1.5, pcdTkCap:10,
+    // Delik Matrisi (Grid Pattern)
+    mtX:0, mtY:0, mtNx:3, mtNy:2, mtDx:50, mtDy:50, mtZigzag:true, mtDer:25, mtCevrim:'G83', mtQ:5, mtHatve:1.5, mtTkCap:10,
+    // Pah Kırma (Chamfer)
+    phMod:'ic', phCap:60, phPah:2, phTkCap:20, phUca:90, phDerEx:1.5, phYon:'G3', phCx:0, phCy:0,
+    // Dairesel Cep (Spiral Pocket)
+    dcX:0, dcY:0, dcCap:100, dcTkCap:20, dcDer:15, dcPasZ:3, dcStepPct:60, dcFinPay:0.2, dcYon:'G3',
   };
 }
 
 // ===== OPERASYON TIPLERI =====
-var OP_TIPLER=['tarama','kaba','final','rayba','matkap','udrill','dis','diskalemi','havsa','yarimC','yarimU','yuzeyTarama','egimli','helikal','pocket','kontur'];
+var OP_TIPLER=['tarama','kaba','final','rayba','matkap','udrill','dis','diskalemi','havsa','yarimC','yarimU','yuzeyTarama','egimli','helikal','pocket','daireCep','kontur','pah','pcd','matris'];
 // ===== TAKIM =====
 function detToggle(el){
   // Sadece det-header veya det-group'un kendisi tıklanınca toggle et
@@ -1570,8 +1845,8 @@ function updateGrupYF(){
 var OP_GRUP={kaba:['kaba','final','rayba','matkap','udrill','fineboring'],tarama:['tarama','helikal','kontur'],yuzeyTarama:['yuzeyTarama','egimli']};
 var OP_GRUP_UYE=['final','rayba','matkap','udrill','fineboring','helikal','kontur','egimli'];
 var OP_GRUP_AD={kaba:'Delik İşleme (G81/G85/G86/G76)',tarama:'Kontur',yuzeyTarama:'Hat Tarama'};
-var TL={kaba:'Kaba (G86)',tarama:'Kontur - Tarama (G1+G2)',egimli:'Hat Tarama (Eğimli Zikzak)',final:'Final (G86)',havsa:'Havşa (G3+G2)',matkap:'Matkap (G83)',udrill:'U-Drill (G83)',dis:'Diş (G84/G74)',diskalemi:'Diş Kalemi (Döngü)',rayba:'Rayba (G85)',fineboring:'Fine Boring (G76)',yarimC:'Yarım Delik C (G1+G2)',yarimU:'Yarım Delik U (G1+G2)',backboring:'Back Boring (G87)',helikal:'Kontur - Helisel (G2/G3+Z)',pocket:'Cep Frezeleme',kontur:'Kontur - Yarıçaplı',helikalDis:'Helikal Diş (G2+Z)',durdurma:'Program Durdur (M00/M01)',makroCagri:'Makro Çağrısı (G65)',pcd:'PCD Delik Çemberi',yuzeyTarama:'Hat Tarama (Düz G1 Sağa-Sola)',agizBicagi:'Ağız Bıçağı Tarama (G1 Açılı)'};
-var TLC={tarama:'var(--ac3)',final:'var(--ac)',kaba:'var(--ac2)',havsa:'var(--warn)',matkap:'#ff88ff',udrill:'#ff44cc',dis:'var(--dn)',diskalemi:'#ff8844',rayba:'#88ffcc',fineboring:'#aa88ff',yarimC:'#00ffcc',yarimU:'#ffaa00',backboring:'#ff6688',helikal:'#44ffcc',pocket:'#88aaff',kontur:'#ffdd88',helikalDis:'#ff4488',durdurma:'#888888',makroCagri:'#cc88ff',pcd:'#ffdd44'};
+var TL={kaba:'Kaba (G86)',tarama:'Kontur - Tarama (G1+G2)',egimli:'Hat Tarama (Eğimli Zikzak)',final:'Final (G86)',havsa:'Havşa (G3+G2)',matkap:'Matkap (G83)',udrill:'U-Drill (G83)',dis:'Diş (G84/G74)',diskalemi:'Diş Kalemi (Döngü)',rayba:'Rayba (G85)',fineboring:'Fine Boring (G76)',yarimC:'Yarım Delik C (G1+G2)',yarimU:'Yarım Delik U (G1+G2)',backboring:'Back Boring (G87)',helikal:'Kontur - Helisel (G2/G3+Z)',pocket:'Dikdörtgen Cep Frezeleme',daireCep:'Dairesel Cep (Spiral)',kontur:'Kontur - Yarıçaplı',pah:'Pah Kırma (Chamfer)',helikalDis:'Helikal Diş (G2+Z)',durdurma:'Program Durdur (M00/M01)',makroCagri:'Makro Çağrısı (G65)',pcd:'PCD Delik Çemberi (Bolt Circle)',matris:'Delik Matrisi (Grid)',yuzeyTarama:'Hat Tarama (Düz G1 Sağa-Sola)',agizBicagi:'Ağız Bıçağı Tarama (G1 Açılı)'};
+var TLC={tarama:'var(--ac3)',final:'var(--ac)',kaba:'var(--ac2)',havsa:'var(--warn)',matkap:'#ff88ff',udrill:'#ff44cc',dis:'var(--dn)',diskalemi:'#ff8844',rayba:'#88ffcc',fineboring:'#aa88ff',yarimC:'#00ffcc',yarimU:'#ffaa00',backboring:'#ff6688',helikal:'#44ffcc',pocket:'#88aaff',daireCep:'#38bdf8',kontur:'#ffdd88',pah:'#fb923c',helikalDis:'#ff4488',durdurma:'#888888',makroCagri:'#cc88ff',pcd:'#facc15',matris:'#4ade80'};
 
 
 
@@ -1617,14 +1892,16 @@ function renderO(){
         h+='</div>';
       }
       if(op.tip==='tarama'){
-        h+='<div class="sep"></div><div class="lbl">🔄 TARAMA</div>';
-        h+='<div class="row2">';
-        h+='<div class="rf"><label>Takım Çapı (mm)</label><input type="number" value="'+(op.tCap||64)+'" step="0.1" onchange="oSet('+oid+',\'tCap\',parseFloat(this.value))"></div>';
-        h+='<div class="rf"><label>Paso (mm)</label><input type="number" value="'+(op.tPaso||1)+'" step="0.1" onchange="oSet('+oid+',\'tPaso\',parseFloat(this.value))"></div>';
-        h+='</div>';
-        h+='<div class="row2">';
-        h+='<div class="rf"><label>Dönüş Yönü (G2/G3)</label><select onchange="oSet('+oid+',\'tYon\',this.value)"><option value="conv"'+(op.tYon!=="climb"?" selected":"")+'>G2 - Saat yönü (Konvansiyonel)</option><option value="climb"'+(op.tYon==="climb"?" selected":"")+'>G3 - Saat yönü tersi (Tırmanma)</option></select></div>';
-        h+='<div class="rf"><label>Parçaya Yaklaşma</label><select onchange="oSet('+oid+',\'tYaklasim\',this.value)"><option value="direkt"'+(op.tYaklasim!=='merkez'?' selected':'')+'>Direkt Ofsete (Mevcut)</option><option value="merkez"'+(op.tYaklasim==='merkez'?' selected':'')+'>Önce Merkez → G1 Yana Kay (Helisel Tarzı)</option></select></div>';
+        var _tr=tarHesap(op,(op.gruplar&&op.gruplar[0])||null);
+        h+='<div style="background:#151a28;border:1px solid #2a3550;border-radius:6px;padding:8px;margin:6px 0"><div class="lbl" style="color:#44ccff">🔄 TARAMA</div>';
+        h+='<div class="row2"><div class="rf"><label>Takım Çapı (mm)</label><input type="number" value="'+(op.tCap||64)+'" step="0.1" onchange="oSet('+oid+',\'tCap\',parseFloat(this.value))"></div>';
+        h+='<div class="rf"><label>Paso (mm/seviye)</label><input type="number" value="'+(op.tPaso||1)+'" step="0.1" onchange="oSet('+oid+',\'tPaso\',parseFloat(this.value))"></div></div>';
+        h+='<div class="row2"><div class="rf"><label>Yön</label><select onchange="oSet('+oid+',\'tYon\',this.value)"><option value="conv"'+(op.tYon!=="climb"?" selected":"")+'>G2 - Geleneksel</option><option value="climb"'+(op.tYon==="climb"?" selected":"")+'>G3 - Tırmanma</option></select></div>';
+        h+='<div class="rf"><label>Parçaya Yaklaşma</label><select onchange="oSet('+oid+',\'tYaklasim\',this.value)"><option value="direkt"'+(op.tYaklasim!=='merkez'?' selected':'')+'>Direkt Ofsete (Mevcut)</option><option value="merkez"'+(op.tYaklasim==='merkez'?' selected':'')+'>Önce Merkez → G1 Yana Kay</option></select></div></div>';
+        h+='<div class="row2"><div class="rf"><label>Finiş turu</label><select onchange="oSet('+oid+',\'tFin\',parseInt(this.value))"><option value="0"'+(!op.tFin?' selected':'')+'>Yok</option><option value="1"'+(op.tFin==1?' selected':'')+'>Dipte tek tur (helisel gibi)</option><option value="2"'+(op.tFin==2?' selected':'')+'>Her derinlikte (duvar bitirme)</option></select></div><div class="rf"></div></div>';
+        if(op.tFin){h+='<div class="row2"><div class="rf"><label>Finiş Payı (radyal mm)</label><input type="number" step="0.01" value="'+(op.tFinPas||0.1)+'" onchange="oSet('+oid+',\'tFinPas\',parseFloat(this.value)||0)"></div><div class="rf"><label>Finiş İlerleme (0=İlerleme/2)</label><input type="number" step="1" value="'+(op.tFinF||0)+'" onchange="oSet('+oid+',\'tFinF\',parseFloat(this.value)||0)"></div></div>';}
+        h+='<div style="font-size:11px;line-height:1.6;margin-top:6px;color:#9fb3d9">Ø'+fm(_tr.cap)+' delik · Ø'+fm(_tr.tk)+' freze → Yörünge R = <b style="color:#44ccff">'+fm(_tr.R)+' mm</b> · Toplam Z (emniyet+derinlik+#9) = '+fm(_tr.zTop)+' mm · Seviye ≈ <b>'+_tr.seviye+'</b> · Seviye başına <b>'+_tr.daire+'</b> daire'+(_tr.cb?' (Ø'+fm(2*_tr.o0+_tr.tk)+' → Ø'+fm(2*_tr.rSon+_tr.tk)+')':'')+' · Toplam ≈ <b>'+_tr.toplamDaire+'</b> daire (≈ '+(_tr.yol/1000).toFixed(1)+' m)</div>';
+        _tr.uyari.forEach(function(u){h+='<div style="font-size:11px;color:'+(u.e?'#ff5566':'#ffcc44')+'">'+(u.e?'❌ ':'⚠️ ')+u.m+'</div>';});
         h+='</div>';
       }
       if(op.tip==='kaba'||op.tip==='final'){
@@ -1649,8 +1926,7 @@ function renderO(){
       }
       if(op.tip==='helikal'){
         var _hk=hkHesap(op,(op.gruplar&&op.gruplar[0])||null);
-        h+='<div style="background:#151a28;border:1px solid #2a3550;border-radius:6px;padding:8px;margin:6px 0"><div class="lbl" style="color:#44ffcc">🌀 HELİSEL DELİK PARAMETRELERİ</div>';
-        h+='<div style="font-size:11px;color:#9fb3d9;margin-bottom:4px">Delik çapı ve derinlik, taramada olduğu gibi seçili delik grubundan (B0: Çap/Derinlik, B180: Çap/Derinlik) ve #8/#9 deltalarından alınır.</div>';
+        h+='<div style="background:#151a28;border:1px solid #2a3550;border-radius:6px;padding:8px;margin:6px 0"><div class="lbl" style="color:#44ffcc">🌀 HELİSEL</div>';
         h+='<div class="row2"><div class="rf"><label>Takım Çapı (mm)</label><input type="number" value="'+(op.tCap||op.hkTkCap||getV().v11||64)+'" step="0.1" onchange="oSet('+oid+',\'tCap\',parseFloat(this.value))"></div>';
         h+='<div class="rf"><label>Helis Adımı / Paso (mm/tur)</label><input type="number" step="0.1" value="'+(op.hkPas||2)+'" onchange="oSet('+oid+',\'hkPas\',parseFloat(this.value)||0)"></div></div>';
         h+='<div class="row2"><div class="rf"><label>Yön</label><select onchange="oSet('+oid+',\'hkYon\',this.value)"><option value="G3"'+(op.hkYon!=='G2'?' selected':'')+'>G3 - Tırmanma (önerilen)</option><option value="G2"'+(op.hkYon==='G2'?' selected':'')+'>G2 - Geleneksel</option></select></div>';
@@ -1781,6 +2057,101 @@ function renderO(){
         h+='<div class="rf"></div>';
         h+='</div>';
       }
+      if(op.tip==='daireCep'){
+        var _dcCap=parseFloat(op.dcCap)||100,_dcTk=parseFloat(op.dcTkCap)||20,_dcFin=parseFloat(op.dcFinPay)||0;
+        var _dcRmax=Math.max(0,(_dcCap-_dcTk)/2-_dcFin);
+        var _dcStep=Math.max(0.5,_dcTk*((parseFloat(op.dcStepPct)||60)/100));
+        var _dcRing=_dcRmax>0?Math.ceil(_dcRmax/_dcStep):1;
+        var _dcKat=Math.ceil((parseFloat(op.dcDer)||15)/Math.max(0.1,parseFloat(op.dcPasZ)||3));
+        h+='<div class="sep"></div><div class="lbl" style="color:#38bdf8">🌀 DAİRESEL CEP (SPİRAL POCKET)</div>';
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Merkez X (mm)</label><input type="number" value="'+(op.dcX!=null?op.dcX:0)+'" step="0.1" onchange="oSet('+oid+',\'dcX\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Merkez Y (mm)</label><input type="number" value="'+(op.dcY!=null?op.dcY:0)+'" step="0.1" onchange="oSet('+oid+',\'dcY\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Cep Çapı (mm)</label><input type="number" value="'+(op.dcCap!=null?op.dcCap:100)+'" step="0.1" onchange="oSet('+oid+',\'dcCap\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Takım Çapı (mm)</label><input type="number" value="'+(op.dcTkCap!=null?op.dcTkCap:20)+'" step="0.1" onchange="oSet('+oid+',\'dcTkCap\',parseFloat(this.value)||0.1)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Toplam Derinlik (mm)</label><input type="number" value="'+(op.dcDer!=null?op.dcDer:15)+'" step="0.1" onchange="oSet('+oid+',\'dcDer\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Z Paso (mm)</label><input type="number" value="'+(op.dcPasZ!=null?op.dcPasZ:3)+'" step="0.1" onchange="oSet('+oid+',\'dcPasZ\',parseFloat(this.value)||0.1)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Radyal Adım (%)</label><input type="number" value="'+(op.dcStepPct!=null?op.dcStepPct:60)+'" min="10" max="95" step="5" onchange="oSet('+oid+',\'dcStepPct\',parseFloat(this.value)||60)"></div>';
+        h+='<div class="rf"><label>Finiş Payı (radyal mm)</label><input type="number" value="'+(op.dcFinPay!=null?op.dcFinPay:0.2)+'" min="0" step="0.05" onchange="oSet('+oid+',\'dcFinPay\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Dönüş Yönü</label><select onchange="oSet('+oid+',\'dcYon\',this.value)"><option value="G3"'+(op.dcYon!=='G2'?' selected':'')+'>G3 - Tırmanma (Önerilen)</option><option value="G2"'+(op.dcYon==='G2'?' selected':'')+'>G2 - Konvansiyonel</option></select></div>';
+        h+='<div class="rf"></div></div>';
+        if(_dcTk>=_dcCap)h+='<div class="info warn">⚠️ Takım çapı cep çapından küçük olmalı!</div>';
+        else h+='<div class="info">Maks. R: <b>'+fm(_dcRmax)+'mm</b> · Radyal Paso: <b>'+fm(_dcStep)+'mm</b> ('+_dcRing+' halka) · Z Katmanı: <b>'+_dcKat+'</b></div>';
+      }
+      if(op.tip==='pah'){
+        var _pD=parseFloat(op.phCap)||60,_pC=parseFloat(op.phPah)||2,_pTk=parseFloat(op.phTkCap)||20,_pAng=(parseFloat(op.phUca)||90)*Math.PI/360;
+        var _pEx=parseFloat(op.phDerEx)||1.5,_pTan=Math.tan(_pAng)||1;
+        var _pZ=_pC+_pEx;
+        var _pR=op.phMod==='dis'?(_pD/2+_pTk/2-_pEx*_pTan):(_pD/2-_pTk/2+_pEx*_pTan);
+        h+='<div class="sep"></div><div class="lbl" style="color:#fb923c">◢ PAH KIRMA (CHAMFER)</div>';
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Mod</label><select onchange="oSet('+oid+',\'phMod\',this.value)"><option value="ic"'+(op.phMod!=='dis'?' selected':'')+'>İç Delik Ağzı Pahı</option><option value="dis"'+(op.phMod==='dis'?' selected':'')+'>Dış Çevre Pahı</option></select></div>';
+        h+='<div class="rf"><label>Dönüş Yönü</label><select onchange="oSet('+oid+',\'phYon\',this.value)"><option value="G3"'+(op.phYon!=='G2'?' selected':'')+'>G3 (CCW)</option><option value="G2"'+(op.phYon==='G2'?' selected':'')+'>G2 (CW)</option></select></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Merkez X (mm)</label><input type="number" value="'+(op.phCx!=null?op.phCx:0)+'" step="0.1" onchange="oSet('+oid+',\'phCx\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Merkez Y (mm)</label><input type="number" value="'+(op.phCy!=null?op.phCy:0)+'" step="0.1" onchange="oSet('+oid+',\'phCy\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Delik/Çevre Çapı Ø (mm)</label><input type="number" value="'+(op.phCap!=null?op.phCap:60)+'" step="0.1" onchange="oSet('+oid+',\'phCap\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Pah Ölçüsü C (mm)</label><input type="number" value="'+(op.phPah!=null?op.phPah:2)+'" step="0.1" onchange="oSet('+oid+',\'phPah\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Takım Çapı (mm)</label><input type="number" value="'+(op.phTkCap!=null?op.phTkCap:20)+'" step="0.1" onchange="oSet('+oid+',\'phTkCap\',parseFloat(this.value)||0.1)"></div>';
+        h+='<div class="rf"><label>Takım Uç Açısı</label><select onchange="oSet('+oid+',\'phUca\',parseFloat(this.value)||90)"><option value="90"'+(op.phUca==90||!op.phUca?' selected':'')+'>90° (45° pah)</option><option value="60"'+(op.phUca==60?' selected':'')+'>60° (30° pah)</option><option value="120"'+(op.phUca==120?' selected':'')+'>120° (60° pah)</option></select></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Uç Dalma Payı (mm)</label><input type="number" value="'+(op.phDerEx!=null?op.phDerEx:1.5)+'" step="0.1" onchange="oSet('+oid+',\'phDerEx\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"></div></div>';
+        h+='<div class="info">Hesaplanan Takım Merkezi R: <b>'+fm(Math.max(0,_pR))+'mm</b> · Z Derinlik: <b>-'+fm(_pZ)+'mm</b> (C'+fm(_pC)+' + '+fm(_pEx)+' uç payı)</div>';
+      }
+      if(op.tip==='pcd'){
+        var _pn=Math.max(1,parseInt(op.pcdAdet)||6),_pd=parseFloat(op.pcdCap)||150,_pbas=parseFloat(op.pcdBasAci)||0;
+        var _padim=parseFloat(op.pcdAdimAci)>0?parseFloat(op.pcdAdimAci):(360/_pn);
+        var _pList='';for(var _pi=0;_pi<Math.min(_pn,6);_pi++){var _pa=(_pbas+_pi*_padim)*Math.PI/180;_pList+=(_pi?', ':'')+'D'+(_pi+1)+'('+fm((parseFloat(op.pcdX)||0)+(_pd/2)*Math.cos(_pa))+','+fm((parseFloat(op.pcdY)||0)+(_pd/2)*Math.sin(_pa))+')';}
+        if(_pn>6)_pList+=' ... (+'+(_pn-6)+')';
+        h+='<div class="sep"></div><div class="lbl" style="color:#facc15">⊕ PCD DELİK ÇEMBERİ (BOLT CIRCLE)</div>';
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Merkez X (mm)</label><input type="number" value="'+(op.pcdX!=null?op.pcdX:0)+'" step="0.1" onchange="oSet('+oid+',\'pcdX\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Merkez Y (mm)</label><input type="number" value="'+(op.pcdY!=null?op.pcdY:0)+'" step="0.1" onchange="oSet('+oid+',\'pcdY\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>PCD Çapı Ø (mm)</label><input type="number" value="'+(op.pcdCap!=null?op.pcdCap:150)+'" step="0.1" onchange="oSet('+oid+',\'pcdCap\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Delik Sayısı (N)</label><input type="number" value="'+(op.pcdAdet!=null?op.pcdAdet:6)+'" min="1" max="72" onchange="oSet('+oid+',\'pcdAdet\',parseInt(this.value)||1)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Başlangıç Açısı (°)</label><input type="number" value="'+(op.pcdBasAci!=null?op.pcdBasAci:0)+'" step="1" onchange="oSet('+oid+',\'pcdBasAci\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Adım Açısı (0 = Oto)</label><input type="number" value="'+(op.pcdAdimAci!=null?op.pcdAdimAci:0)+'" step="0.1" onchange="oSet('+oid+',\'pcdAdimAci\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Çevrim</label><select onchange="oSet('+oid+',\'pcdCevrim\',this.value)"><option value="G81"'+(op.pcdCevrim==='G81'?' selected':'')+'>G81 - Standart Delme</option><option value="G83"'+(op.pcdCevrim==='G83'||!op.pcdCevrim?' selected':'')+'>G83 - Gagalamalı Delme</option><option value="G84"'+(op.pcdCevrim==='G84'?' selected':'')+'>G84 - Kılavuz Çekme</option><option value="G85"'+(op.pcdCevrim==='G85'?' selected':'')+'>G85 - Rayba</option></select></div>';
+        h+='<div class="rf"><label>Derinlik (mm)</label><input type="number" value="'+(op.pcdDer!=null?op.pcdDer:25)+'" step="0.1" onchange="oSet('+oid+',\'pcdDer\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        if((op.pcdCevrim||'G83')==='G83')h+='<div class="rf"><label>Gagalama Q (mm)</label><input type="number" value="'+(op.pcdQ!=null?op.pcdQ:5)+'" step="0.5" onchange="oSet('+oid+',\'pcdQ\',parseFloat(this.value)||1)"></div>';
+        else if(op.pcdCevrim==='G84')h+='<div class="rf"><label>Diş Hatvesi (mm)</label><input type="number" value="'+(op.pcdHatve!=null?op.pcdHatve:1.5)+'" step="0.05" onchange="oSet('+oid+',\'pcdHatve\',parseFloat(this.value)||1)"></div>';
+        else h+='<div class="rf"></div>';
+        h+='<div class="rf"><label>Takım Çapı (bilgi)</label><input type="number" value="'+(op.pcdTkCap!=null?op.pcdTkCap:10)+'" step="0.1" onchange="oSet('+oid+',\'pcdTkCap\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="info" style="font-family:monospace;font-size:0.71em">Adım: '+fm(_padim)+'° · '+_pList+'</div>';
+      }
+      if(op.tip==='matris'){
+        var _mnx=Math.max(1,parseInt(op.mtNx)||3),_mny=Math.max(1,parseInt(op.mtNy)||2);
+        h+='<div class="sep"></div><div class="lbl" style="color:#4ade80">▦ DELİK MATRİSİ (GRID PATTERN)</div>';
+        h+='<div class="row2">';
+        h+='<div class="rf"><label>Başlangıç X (mm)</label><input type="number" value="'+(op.mtX!=null?op.mtX:0)+'" step="0.1" onchange="oSet('+oid+',\'mtX\',parseFloat(this.value)||0)"></div>';
+        h+='<div class="rf"><label>Başlangıç Y (mm)</label><input type="number" value="'+(op.mtY!=null?op.mtY:0)+'" step="0.1" onchange="oSet('+oid+',\'mtY\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>X Adet</label><input type="number" value="'+(op.mtNx!=null?op.mtNx:3)+'" min="1" max="50" onchange="oSet('+oid+',\'mtNx\',parseInt(this.value)||1)"></div>';
+        h+='<div class="rf"><label>X Adım (mm)</label><input type="number" value="'+(op.mtDx!=null?op.mtDx:50)+'" step="0.1" onchange="oSet('+oid+',\'mtDx\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Y Adet</label><input type="number" value="'+(op.mtNy!=null?op.mtNy:2)+'" min="1" max="50" onchange="oSet('+oid+',\'mtNy\',parseInt(this.value)||1)"></div>';
+        h+='<div class="rf"><label>Y Adım (mm)</label><input type="number" value="'+(op.mtDy!=null?op.mtDy:50)+'" step="0.1" onchange="oSet('+oid+',\'mtDy\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        h+='<div class="rf"><label>Çevrim</label><select onchange="oSet('+oid+',\'mtCevrim\',this.value)"><option value="G81"'+(op.mtCevrim==='G81'?' selected':'')+'>G81 - Standart Delme</option><option value="G83"'+(op.mtCevrim==='G83'||!op.mtCevrim?' selected':'')+'>G83 - Gagalamalı Delme</option><option value="G84"'+(op.mtCevrim==='G84'?' selected':'')+'>G84 - Kılavuz Çekme</option><option value="G85"'+(op.mtCevrim==='G85'?' selected':'')+'>G85 - Rayba</option></select></div>';
+        h+='<div class="rf"><label>Derinlik (mm)</label><input type="number" value="'+(op.mtDer!=null?op.mtDer:25)+'" step="0.1" onchange="oSet('+oid+',\'mtDer\',parseFloat(this.value)||0)"></div>';
+        h+='</div><div class="row2">';
+        if((op.mtCevrim||'G83')==='G83')h+='<div class="rf"><label>Gagalama Q (mm)</label><input type="number" value="'+(op.mtQ!=null?op.mtQ:5)+'" step="0.5" onchange="oSet('+oid+',\'mtQ\',parseFloat(this.value)||1)"></div>';
+        else if(op.mtCevrim==='G84')h+='<div class="rf"><label>Diş Hatvesi (mm)</label><input type="number" value="'+(op.mtHatve!=null?op.mtHatve:1.5)+'" step="0.05" onchange="oSet('+oid+',\'mtHatve\',parseFloat(this.value)||1)"></div>';
+        else h+='<div class="rf"></div>';
+        h+='<div class="rf"><label>Sıralama</label><select onchange="oSet('+oid+',\'mtZigzag\',this.value===\'1\')"><option value="1"'+(op.mtZigzag!==false?' selected':'')+'>Zikzak (Kısa yol)</option><option value="0"'+(op.mtZigzag===false?' selected':'')+'>Satır başı</option></select></div>';
+        h+='</div><div class="info">Toplam Delik: <b>'+(_mnx*_mny)+'</b> ('+_mnx+' × '+_mny+')</div>';
+      }
       if(OP_GRUP.kaba.indexOf(op.tip)>=0){
         h+='<div class="row2">';
         if(op.tip==='rayba'&&op.raybaMod==='g1')op.raybaMod='g85';   // G1 rayba secenegi kaldirildi
@@ -1871,7 +2242,7 @@ function renderO(){
         h+='<div class="info" style="font-size:0.78em;margin-top:6px">Ham Baş: <b>('+fm(ytX1)+', '+fm(ytY1)+')</b> → Bit: <b>('+fm(ytX2)+', '+fm(ytY2)+')</b> | Ofsetli Baş: <b>('+fm(ytOfsX1)+', '+fm(ytOfsY1)+')</b> → Bit: <b>('+fm(ytOfsX2)+', '+fm(ytOfsY2)+')</b> (X±<b>'+fm(ytXFazla)+'</b>, Y±R:<b>'+fm(ytR)+'</b>)</div>';
       }
       // DELİKLER - yüzey tarama, eğimli ve cep hariç hepsi (kontur merkez koordinatı için grup kullanabilir)
-      if(op.tip!=='yuzeyTarama'&&op.tip!=='egimli'&&op.tip!=='pocket'){
+      if(op.tip!=='yuzeyTarama'&&op.tip!=='egimli'&&op.tip!=='pocket'&&op.tip!=='daireCep'&&op.tip!=='pah'&&op.tip!=='pcd'&&op.tip!=='matris'){
         h+='<div class="sep"></div><div class="lbl">📍 DELİKLER</div>';
         op.gruplar.forEach(function(g,gi){
           var isB0=op.tr==='b0';
@@ -1882,7 +2253,7 @@ function renderO(){
           h+='<span style="font-size:9px;color:var(--tx3)">'+(g.open===false?'▶':'▼')+'</span>';
           h+='<span style="background:#0f3d1e;color:#3fb950;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">'+(gi+1)+'</span>';
           var kSayi=(isB0?(g.b0Kademeler||[]):(g.b180Kademeler||[])).length;
-          h+='<span style="flex:1;font-size:11px;color:var(--tx2)">Ø'+(g.b0c||79)+'mm | '+dep+'mm'+(g.diag>0?' D:'+g.diag:'')+(kSayi>0?' | '+(kSayi+1)+' Kademe':'')+'</span>';
+          h+='<span style="flex:1;font-size:11px;color:var(--tx2)">Ø'+(g.b0c||79)+'mm | '+dep+'mm'+(g.xy?' X'+fm(parseFloat(g.x)||0)+' Y'+fm(parseFloat(g.y)||0):(g.diag>0?' D:'+g.diag:''))+(kSayi>0?' | '+(kSayi+1)+' Kademe':'')+'</span>';
           h+='<button style="background:transparent;border:1px solid var(--br);color:var(--tx2);border-radius:3px;padding:1px 5px;font-size:10px;cursor:pointer" onclick="event.stopPropagation();grupYukari('+oid+','+gid+')">↑</button>';
           h+='<button style="background:transparent;border:1px solid var(--br);color:var(--tx2);border-radius:3px;padding:1px 5px;font-size:10px;cursor:pointer" onclick="event.stopPropagation();grupAsagi('+oid+','+gid+')">↓</button>';
           h+='<button style="background:transparent;border:1px solid #f8514944;color:#f85149;border-radius:3px;padding:1px 5px;font-size:10px;cursor:pointer" onclick="event.stopPropagation();grupSil('+oid+','+gid+')">✕</button>';
@@ -1890,9 +2261,15 @@ function renderO(){
           if(g.open!==false){
             var isHavsa=op.tip==='havsa';
             h+='<div style="padding:8px 10px;border-top:1px solid var(--br)">';
+            h+='<div class="row2"><div class="rf"><label>Koordinat Girişi</label><select onchange="grupKoordMod('+oid+','+gid+',this.value===\'1\')"><option value="0"'+(!g.xy?' selected':'')+'>Diagonal + Y Farkı</option><option value="1"'+(g.xy?' selected':'')+'>X – Y (doğrudan)</option></select></div><div class="rf"></div></div>';
             h+='<div class="row2">';
-            h+='<div class="rf"><label>Diagonal</label><input type="number" value="'+(g.diag||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'diag\',parseFloat(this.value))"></div>';
-            h+=yFarkInputHtml(g,gi,oid,gid);
+            if(g.xy){
+              h+='<div class="rf"><label>X (mm)</label><input type="number" value="'+(g.x||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'x\',parseFloat(this.value)||0)"></div>';
+              h+='<div class="rf"><label>Y (mm)</label><input type="number" value="'+(g.y||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'y\',parseFloat(this.value)||0)"></div>';
+            }else{
+              h+='<div class="rf"><label>Diagonal</label><input type="number" value="'+(g.diag||0)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'diag\',parseFloat(this.value))"></div>';
+              h+=yFarkInputHtml(g,gi,oid,gid);
+            }
             if(!isHavsa)h+='<div class="rf"><label>Çap</label><input type="number" value="'+(g.b0c||79)+'" step="0.001" onchange="grupSet('+oid+','+gid+',\'b0c\',parseFloat(this.value));grupSet('+oid+','+gid+',\'b180c\',parseFloat(this.value))"></div>';
             h+='</div><div class="row2">';
             if(!isHavsa){
@@ -2023,9 +2400,41 @@ function hkHesap(op,g){
   if(adim<=0)u.push({e:1,m:'Helis adımı 0\'dan büyük olmalı.'});
   if(op.hkFin&&R>0&&(parseFloat(op.hkFinPas)||0.1)>=R)u.push({e:1,m:'Finiş payı yörünge R\'den küçük olmalı.'});
   if(R>0&&tk<cap/2)u.push({e:0,m:'Takım çapı delik çapının yarısından küçük: merkezde maça (göbek) kalır, önceden delik açın veya daha büyük takım seçin.'});
+  var cbH=!!op.cbAktif&&(parseFloat(op.cbIlkCap)>0)&&(parseFloat(op.cbArtis)>0),D0h=parseFloat(op.cbIlkCap)||0;
+  if(cbH&&cap>0&&D0h>=cap)u.push({e:0,m:'İlk çap delik çapından büyük/eşit: çap büyütme yapılmaz, tek daire çizilir.'});
+  if(cbH&&tk>0&&D0h<tk)u.push({e:1,m:'İlk çap takım çapından küçük olamaz.'});
   if(aci>5)u.push({e:0,m:'Rampa açısı 5°\'den büyük; takımın dalma kabiliyetini kontrol edin / adımı düşürün.'});
   if(adim>tk*0.5&&tk>0)u.push({e:0,m:'Adım takım çapının %50\'sinden büyük.'});
   return {cap:cap,der:der,tk:tk,adim:adim,R:R,zTop:zTop,tur:tur,aci:aci,uyari:u,d8:d8,d9:d9};
+}
+
+function tarHesap(op,g){
+  var v=(typeof getV==='function')?getV():{v8:10,v9:10,v11:64,emn:2};
+  var b180=op.tr==='b180';
+  var cap=g?(parseFloat(b180?g.b180c:g.b0c)||0):0,der=g?(parseFloat(b180?g.b180d:g.b0d)||0):0;
+  var d8=parseFloat(g&&g.v8!=null?g.v8:v.v8)||0,d9=parseFloat(g&&g.v9!=null?g.v9:v.v9)||0;
+  var tk=parseFloat(op.tCap)||parseFloat(v.v11)||0,paso=parseFloat(op.tPaso)||1;
+  var R=(cap-tk)/2,zTop=der+d8+((op.tEmn!=null&&!isNaN(op.tEmn))?op.tEmn:(v.emn||2))+d9;
+  var seviye=paso>0?Math.ceil(zTop/paso):0;
+  var fm0=op.tFin?(parseInt(op.tFin)||0):0,pay=parseFloat(op.tFinPas)||0.1;
+  var cb=!!op.cbAktif&&(parseFloat(op.cbIlkCap)>0)&&(parseFloat(op.cbArtis)>0);
+  var D0=parseFloat(op.cbIlkCap)||0,inc=parseFloat(op.cbArtis)||0;
+  var rSon=fm0>0?R-pay:R,daire=1,o0=R;
+  if(cb){o0=Math.max(0,Math.min((D0-tk)/2,rSon));var st=inc/2;daire=st>0?Math.ceil((rSon-o0)/st-1e-9)+1:1;}
+  var perLvl=daire+(fm0===2?1:0),toplamDaire=seviye*perLvl+(fm0===1?1:0);
+  var ort=cb?(o0+rSon)/2:rSon,yol=toplamDaire*2*Math.PI*Math.max(ort,0);
+  var u=[];
+  if(!g)u.push({e:0,m:'Delik grubu seçilmedi.'});
+  if(tk<=0)u.push({e:1,m:'Takım çapı girilmeli.'});
+  if(cap>0&&tk>=cap)u.push({e:1,m:'Takım çapı delik çapına eşit/büyük: tarama yörüngesi oluşmaz.'});
+  if(paso<=0)u.push({e:1,m:'Paso 0\'dan büyük olmalı.'});
+  if(fm0>0&&R>0&&pay>=R)u.push({e:1,m:'Finiş payı yörünge R\'den küçük olmalı.'});
+  if(cb&&cap>0&&D0>=cap)u.push({e:0,m:'İlk çap delik çapından büyük/eşit: çap büyütme yapılmaz, tek daire çizilir.'});
+  if(cb&&tk>0&&D0<tk)u.push({e:1,m:'İlk çap takım çapından küçük olamaz.'});
+  if(cb&&tk>0&&D0>=tk&&D0<2*tk&&D0<cap)u.push({e:0,m:'İlk çap takım çapının 2 katından küçük: merkezde göbek kalır, ön deliğin takımı alacak kadar açık olması gerekir.'});
+  if(!cb&&R>0&&tk<cap/2)u.push({e:0,m:'Takım çapı delik çapının yarısından küçük: merkezde maça (göbek) kalır, önceden delik açın veya daha büyük takım seçin.'});
+  if(paso>tk*0.5&&tk>0)u.push({e:0,m:'Paso takım çapının %50\'sinden büyük.'});
+  return {cap:cap,der:der,tk:tk,paso:paso,R:R,zTop:zTop,seviye:seviye,daire:perLvl,toplamDaire:toplamDaire,yol:yol,cb:cb,o0:o0,rSon:rSon,fin:fm0,uyari:u};
 }
 function hesapla(){
   var v=getV();
@@ -2038,7 +2447,7 @@ function hesapla(){
   if(O.some(function(o){return o.tip==='tarama';})&&v.v11>0&&(v.v11<63.5||v.v11>65)) hatalar.push('Takım çapı 63.5mm ile 65mm arasında olmalı! ('+v.v11+'mm girilmiş)');
   if(O.length===0)hatalar.push('En az bir operasyon gerekli');
   O.forEach(function(o){var n=(o.gruplar&&o.gruplar.length)?o.gruplar.length:G.length,mx=5;if(n>mx)hatalar.push((o.ad||o.tip)+': en fazla '+mx+' delik (değişken çakışması). Operasyonu bölün.');});
-  var grubsuzTipler=['durdurma','makroCagri','matkap','udrill','dis','diskalemi','fineboring','yuzeyTarama','backboring','helikal','pocket','kontur','helikalDis'];
+  var grubsuzTipler=['durdurma','makroCagri','matkap','udrill','dis','diskalemi','fineboring','yuzeyTarama','backboring','helikal','pocket','daireCep','kontur','pah','pcd','matris','helikalDis'];
   var grubGerekli=O.some(function(op){return grubsuzTipler.indexOf(op.tip)<0;});
   // v10: ok
   var grubGerekliV7=O.some(function(op){return op.tip==='tarama';});
@@ -2055,11 +2464,12 @@ function hesapla(){
     return;
   }
 
+  var _pp=getPostProc(v.mPostProc);
+  var _aiM=v.mAiMod==='auto'?_pp.aiMod:v.mAiMod;
+  var _useN=v.mNEnable==='auto'?(v.mTip==='dik'||_pp.nSatir):(v.mNEnable==='1');
   nNo=100;var sTK=-1,sTr='',ilk=true;
   var g0=G[0]||{b0d:89,b180d:106,b0c:79,b180c:79,b0zOff:0,b180zOff:0};
-  var prog='%\nO'+v.mNo+'('+v.mAd+')';
-  if(v.mNot)prog+=' ('+v.mNot+')';
-  prog+=' (.TAP)\nG90 G80 G40\nG0 G90 G54'+(v.mTip==='dik'?'':'  W0.')+'\n\n';
+  var prog=(_pp.startMark?_pp.startMark+'\n':'')+_pp.header(v)+'\n\n';
 
   // Her grup: #200+gi*10=X, #201+gi*10=Y, #202+gi*10=B0off, #203+gi*10=B180off
   function gVX(gi){return '#'+(130+gi*6);}
@@ -2088,6 +2498,34 @@ function hesapla(){
   // KADEMELI CAP BUYUTME: her derinlikte ofset #920 (ilk) -> #922 (son) arasi #921 adimlarla buyur
   function cbOk(o){return !!o.cbAktif&&(parseFloat(o.cbIlkCap)>0)&&(parseFloat(o.cbArtis)>0);}
   function cbLines(o,vo,TK){return '#925 = '+fm(parseFloat(o.cbIlkCap))+'            (CAP BUYUTME ILK CAP)\n#926 = '+fm(parseFloat(o.cbArtis))+'            (CAP BUYUTME ARTIS - CAPTA)\n#920 = [#925 - '+TK+'] * 0.5  (ILK OFSET)\n#921 = #926 * 0.5  (YANAL PASO)\n#922 = '+vo+'  (SON OFSET)\nIF [#920 GT #922] THEN #920 = #922\nIF [#920 LT 0] THEN #920 = 0\n';}
+  // TARAMA kademe govdesi (B0 ve B180 ortak): kademeli cap buyutme (cb) + finis turu (tFin: 1=dipte tek tur, 2=her derinlikte)
+  function tarGovde(B,c,op){
+    var s2='',cbOn=cbOk(op),fm0=op.tFin?(parseInt(op.tFin)||0):0,finOn=fm0>0;
+    var pay=parseFloat(op.tFinPas)||0.1,fF=op.tFinF>0?Math.round(op.tFinF):Math.max(1,Math.round(op.ilr/2));
+    var X=function(o){return B?'[#103 - '+c.vx+' - '+o+']':'['+c.vx+' + '+o+']';};
+    var I=function(o){return B?'I'+o:'I-'+o;};
+    var safe=B?'#114':'#116',cG=(op.tYon==='climb'?'G3':'G2'),pre=cbOn||finOn;
+    var rO=finOn?'#924':c.kVo,startO=cbOn?'#920':(finOn?'#924':c.voff),n=c.nNo,vy=c.vy,tF=c.tFP;
+    var fl=finOn?('#927 = '+fm(pay)+'            (FINIS PAYI)\n#924 = ['+c.kVo+' - #927]  (KABA SON OFSET)\n'):'';
+    var ring='G1 X'+X(c.kVo)+' Y'+vy+' F'+tF+'.\n'+cG+' '+I(c.kVo)+' J0 F'+fF+'.\n';
+    if(pre) s2+=c.ofsT+fl+(cbOn?cbLines(op,rO,c.KV.TK):'');
+    if(!c.tMerkez&&c.ki===0) s2+='G0 X'+X(startO)+' Y'+vy+' Z'+safe+'.\n';
+    if(!pre) s2+=c.ofsT;
+    s2+='G0 Z'+c.zSt+'.\n';
+    if(!c.tMerkez&&c.ki>0&&(pre||c.kOffN!==c.pCap)) s2+='G1 X'+X(pre?startO:c.kVo)+' Y'+vy+' F'+tF+'.\n';
+    if(c.tMerkez) s2+='G1 X'+X(pre?startO:c.kVo)+' Y'+vy+' F'+tF+'.\n';
+    var head='N'+n+'\n#123 = #123 + 1\n#108 = '+c.zSt+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\n';
+    if(cbOn){
+      s2+=head+'#923 = #920\nG1 X'+X('#923')+' Y'+vy+' F'+tF+'.\nG1 Z#108 F'+op.ilr+'.\nN'+(n+1)+'\n'+cG+' '+I('#923')+' J0 F'+op.ilr+'.\nIF [#923 GE #922] GOTO '+(n+2)+'\n#923 = #923 + #921\nIF [#923 GT #922] THEN #923 = #922\nG1 X'+X('#923')+' Y'+vy+' F'+tF+'.\nGOTO '+(n+1)+'\nN'+(n+2)+'\n'+(fm0===2?ring:'')+'IF [#108 GT #109] GOTO '+n+'\n';
+    }else if(fm0===2){
+      s2+=head+'G1 X'+X('#924')+' Y'+vy+' F'+tF+'.\nG1 Z#108 F'+op.ilr+'.\n'+cG+' '+I(rO)+' J0.\n'+ring+'IF [#108 GT #109] GOTO '+n+'\n';
+    }else{
+      s2+=head+'G1 Z#108 F'+op.ilr+'.\n'+cG+' '+I(rO)+' J0.\nIF [#108 GT #109] GOTO '+n+'\n';
+    }
+    if(fm0===1) s2+=ring;
+    if(c.tMerkez) s2+='G1 X'+(B?'[#103 - '+c.vx+']':c.vx)+' Y'+vy+' F'+op.ilr+'.\n';
+    return s2;
+  }
   function zR2(r,d,D8,D9){return '['+r+' - ['+D8+' + #6 + '+d+' + '+D9+']]';}
   function kdOfsLines(kd,KV,capVarDefault){var x='';if(kd.cap>0||kd.tk>0){if(kd.cap>0)x+='#198 = '+fm(kd.cap)+'            (KADEME CAPI)\n';if(kd.tk>0)x+='#140 = '+fm(kd.tk)+'            (KADEME TAKIM CAPI)\n';x+='#199 = ['+(kd.cap>0?'#198':capVarDefault)+' - '+KV.TK+'] * 0.5  (KADEME OFFSET)\n';}return x;}
   // B180 R tabanı: op.zOff varsa #112 yeniden tanımlıdır, o yüzden açık ifade kullan
@@ -2314,7 +2752,7 @@ function hesapla(){
       s+='#156 = #118 + [#157 * #146] + [#177 * #148]  (BITIS Y - DIAGONAL VE TAKIM OFSETLI)\n';
     }
 
-    var deliksizTipler=['egimli','yuzeyTarama','pocket','agizBicagi','durdurma','makroCagri'];
+    var deliksizTipler=['egimli','yuzeyTarama','pocket','daireCep','pah','pcd','matris','agizBicagi','durdurma','makroCagri'];
     var aktifG=op.gruplar&&op.gruplar.length>0?G.filter(function(g){return op.gruplar.some(function(x){return (x.id||x)===g.id;});}):G;
     if(deliksizTipler.indexOf(op.tip)<0)aktifG.forEach(function(g){
       var gi=G.indexOf(g);
@@ -2358,7 +2796,10 @@ function hesapla(){
       // X koordinat - makina hesaplar
       var yref=gVYF(gi,g);
       var gYfVal=gi===0?0:(g.yF||0);
-      if(gi===0){
+      if(g.xy){
+        s+='#'+vx+' = '+fm(parseFloat(g.x)||0)+'  (X KOORDINAT)\n';
+        s+='#'+vy+' = '+fm(parseFloat(g.y)||0)+'  (Y KOORDINAT)\n';
+      } else if(gi===0){
         // İlk delik: diagonal+Y farkı doluysa konumla, boşsa 0,0 referans
         if(g.diag&&parseFloat(g.diag)!==0){
           s+='#2 = '+g.diag+'             (DIAGONAL)\n';
@@ -2409,19 +2850,21 @@ function hesapla(){
   }
 
   function yTK(op){
-    var isDis=op.tip==='dis';
+    var isDis=op.tip==='dis'||(op.tip==='pcd'&&op.pcdCevrim==='G84')||(op.tip==='matris'&&op.mtCevrim==='G84');
     var s='';
-    if(op.tNo!==sTK){s+='M6 T'+op.tNo+'\n';sTK=op.tNo;}
+    if(op.tNo!==sTK){s+=_pp.toolChange(op.tNo)+'\n';sTK=op.tNo;}
+    var _aiStr=_pp.aiLine(_aiM,isDis);
+    var _aiLn=_aiStr?_aiStr+'\n':'';
     // İlk grup koordinatını kullan (konumlanma için)
     var aktifGArr=op.gruplar&&op.gruplar.length>0?G.filter(function(g){return op.gruplar.some(function(x){return (x.id||x)===g.id;});}):G;
     var g0=aktifGArr[0]||G[0]; var g0gi=G.indexOf(g0); if(g0gi<0)g0gi=0;
     var g0vx=gVX(g0gi),g0vy=gVY(g0gi),g0off=gVOff(g0gi,op.tr);
     var dm=op.tip==='dis'||op.tip==='matkap'||op.tip==='diskalemi'||op.tip==='fineboring'||op.tip==='udrill'||op.tip==='yarimC'||op.tip==='yarimU';
-    var w0str=v.mW0?' W0.':'';
+    var w0str=(v.mW0&&v.mPostProc==='fanuc_hbm')?' W0.':'';
     if(op.tip==='egimli'){
       // Eğimli: XY pozisyonlama yok (blok kendi gidiyor), sadece spindle + Z güvenli
       s+='M3 S'+op.dev+'\n';
-      s+='G5.1 Q1\n';
+      s+=_aiLn;
       s+='G43 H'+op.tNo+(op.tr==='b180'&&v.mTip!=='dik'?' Z#114.':' Z#116.')+'\n';
       s+='M8\n\n';
       return s;
@@ -2429,7 +2872,7 @@ function hesapla(){
     if(op.tip==='yuzeyTarama'){
       var ytStartX = op.tr==='b180' ? '[#103 - #153]' : '#153';
       s+='G0 G90 X'+ytStartX+' Y#154'+w0str+' M3 S'+op.dev+'\n';
-      s+='G5.1 Q1\n';
+      s+=_aiLn;
       s+='G43 H'+op.tNo+(op.tr==='b180'&&v.mTip!=='dik'?' Z#114.':' Z#116.')+'\n';
       s+='M8\n\n';
       return s;
@@ -2446,9 +2889,13 @@ function hesapla(){
       }
       else if(op.tip==='agizBicagi')s+='G0 G90'+w0str+' M3 S'+op.dev+'\n';
       else if(op.tip==='pocket')s+='G0 G90 X'+fm(op.pkX1||0)+'. Y'+fm(op.pkY1||0)+'.'+w0str+' M3 S'+op.dev+'\n';
+      else if(op.tip==='daireCep')s+='G0 G90 X'+fm(op.dcX||0)+'. Y'+fm(op.dcY||0)+'.'+w0str+' M3 S'+op.dev+'\n';
+      else if(op.tip==='pah')s+='G0 G90 X'+fm(op.phCx||0)+'. Y'+fm(op.phCy||0)+'.'+w0str+' M3 S'+op.dev+'\n';
+      else if(op.tip==='pcd'){var _pa0=(parseFloat(op.pcdBasAci)||0)*Math.PI/180,_pr0=(parseFloat(op.pcdCap)||150)/2;s+='G0 G90 X'+fm((parseFloat(op.pcdX)||0)+_pr0*Math.cos(_pa0))+'. Y'+fm((parseFloat(op.pcdY)||0)+_pr0*Math.sin(_pa0))+'.'+w0str+' M3 S'+op.dev+'\n';}
+      else if(op.tip==='matris')s+='G0 G90 X'+fm(op.mtX||0)+'. Y'+fm(op.mtY||0)+'.'+w0str+' M3 S'+op.dev+'\n';
       else if(op.tip==='kontur')s+='G0 G90 X['+(G.length>0?g0vx:((op.dDiag||(!op.dX&&!op.dY))?'#124':(fm(op.dX)+'.')))+' + '+fm(op.knR||50)+'] Y'+(G.length>0?g0vy:((op.dDiag||(!op.dX&&!op.dY))?'#125':(fm(op.dY)+'.')))+w0str+' M3 S'+op.dev+'\n';
       else s+='G0 G90 X'+(G.length>0?g0vx:((op.dDiag||(!op.dX&&!op.dY))?'#124':(fm(op.dX)+'.')))+' Y'+(G.length>0?g0vy:((op.dDiag||(!op.dX&&!op.dY))?'#125':(fm(op.dY)+'.')))+w0str+' M3 S'+op.dev+'\n';
-      s+='G5.1 Q'+(isDis?'0':'1')+'\nG43 H'+op.tNo+' Z#116.\n';
+      s+=_aiLn+'G43 H'+op.tNo+' Z#116.\n';
     } else {
       if(op.tip==='tarama')s+='G0 G90 X'+(op.tYaklasim==='merkez'?('[#103 - '+g0vx+']'):('[#103 - '+g0vx+' - '+g0off+']'))+' Y'+g0vy+w0str+' M3 S'+op.dev+'\n';
       else if(op.tip==='helikal'&&op.hkYaklasim==='direkt')s+='G0 G90 X[[#103 - '+g0vx+'] + [['+'#'+gCapN(g0gi,op.tr)+' - #11] * 0.5'+(op.hkFin?(' - '+fm(parseFloat(op.hkFinPas)||0.1)):'')+']] Y'+g0vy+w0str+' M3 S'+op.dev+'\n';
@@ -2461,9 +2908,13 @@ function hesapla(){
       }
       else if(op.tip==='agizBicagi')s+='G0 G90'+w0str+' M3 S'+op.dev+'\n';
       else if(op.tip==='pocket')s+='G0 G90 X[#103 - '+fm(op.pkX1||0)+'] Y'+fm(op.pkY1||0)+'.'+w0str+' M3 S'+op.dev+'\n';
+      else if(op.tip==='daireCep')s+='G0 G90 X[#103 - '+fm(op.dcX||0)+'] Y'+fm(op.dcY||0)+'.'+w0str+' M3 S'+op.dev+'\n';
+      else if(op.tip==='pah')s+='G0 G90 X[#103 - '+fm(op.phCx||0)+'] Y'+fm(op.phCy||0)+'.'+w0str+' M3 S'+op.dev+'\n';
+      else if(op.tip==='pcd'){var _pa1=(parseFloat(op.pcdBasAci)||0)*Math.PI/180,_pr1=(parseFloat(op.pcdCap)||150)/2;s+='G0 G90 X[#103 - '+fm((parseFloat(op.pcdX)||0)+_pr1*Math.cos(_pa1))+'] Y'+fm((parseFloat(op.pcdY)||0)+_pr1*Math.sin(_pa1))+'.'+w0str+' M3 S'+op.dev+'\n';}
+      else if(op.tip==='matris')s+='G0 G90 X[#103 - '+fm(op.mtX||0)+'] Y'+fm(op.mtY||0)+'.'+w0str+' M3 S'+op.dev+'\n';
       else if(op.tip==='kontur')s+='G0 G90 X['+(G.length>0?'[#103 - '+g0vx+']':((op.dDiag||(!op.dX&&!op.dY))?'[#103 - #124]':(fm(op.dX)+'.')))+' + '+fm(op.knR||50)+'] Y'+(G.length>0?g0vy:((op.dDiag||(!op.dX&&!op.dY))?'#125':(fm(op.dY)+'.')))+w0str+' M3 S'+op.dev+'\n';
       else s+='G0 G90 X'+(G.length>0?'[#103 - '+g0vx+']':((op.dDiag||(!op.dX&&!op.dY))?'[#103 - #124]':(fm(op.dX)+'.')))+' Y'+(G.length>0?g0vy:((op.dDiag||(!op.dX&&!op.dY))?'#125':(fm(op.dY)+'.')))+w0str+' M3 S'+op.dev+'\n';
-      s+='G5.1 Q'+(isDis?'0':'1')+'\nG43 H'+op.tNo+(v.mTip==='dik'?' Z#116.':' Z#114.')+'\n';
+      s+=_aiLn+'G43 H'+op.tNo+(v.mTip==='dik'?' Z#116.':' Z#114.')+'\n';
     }
     s+='M8\n\n';
     return s;
@@ -2577,20 +3028,8 @@ function hesapla(){
           var kCap=(kd.cap>0)?kd.cap:(parseFloat(g.b0c)||0), kTkN=(kd.tk>0)?kd.tk:_tkN, kOffN=(kCap-kTkN)/2, kVo=(kd.cap>0||kd.tk>0)?'#199':voff;
           s+='(--- B0 '+(gi+1)+'. DELIK'+(kList.length>1?' '+(ki+1)+'. KADEME':'')+(b0z!==0?' [Z ofset:'+b0z+']':'')+' ---)\n';
           s+=kdDelta(kd)+'#123 = 0\n#109 = '+zHdB0+'  (HEDEF Z)\n';
-          var ofsT=kdOfsLines(kd,KV,'#'+gCapN(ri,'b0'));
-          if(cbOn) s+=ofsT+cbLines(op,kVo,KV.TK);
-          if(!tMerkez && ki===0) s+='G0 X['+vx+' + '+(cbOn?'#920':voff)+'] Y'+vy+' Z#116.\n';
-          if(!cbOn) s+=ofsT;
-          s+='G0 Z'+zStB0+'.\n';
-          if(!tMerkez && ki>0 && (cbOn||kOffN!==_pCap)) s+='G1 X['+vx+' + '+(cbOn?'#920':kVo)+'] Y'+vy+' F'+tFP+'.\n';
+          s+=tarGovde(false,{vx:vx,vy:vy,voff:voff,kd:kd,ki:ki,KV:KV,kVo:kVo,kOffN:kOffN,pCap:_pCap,zSt:zStB0,ofsT:kdOfsLines(kd,KV,'#'+gCapN(ri,'b0')),tMerkez:tMerkez,tFP:tFP,nNo:nNo},op);
           _pCap=kOffN;
-          if(tMerkez) s+='G1 X['+vx+' + '+(cbOn?'#920':kVo)+'] Y'+vy+' F'+tFP+'.\n';
-          if(cbOn){
-            var cG=(op.tYon==='climb'?'G3':'G2');
-            s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB0+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\n#923 = #920\nG1 X['+vx+' + #923] Y'+vy+' F'+tFP+'.\nG1 Z#108 F'+op.ilr+'.\nN'+(nNo+1)+'\n'+cG+' I-#923 J0 F'+op.ilr+'.\nIF [#923 GE #922] GOTO '+(nNo+2)+'\n#923 = #923 + #921\nIF [#923 GT #922] THEN #923 = #922\nG1 X['+vx+' + #923] Y'+vy+' F'+tFP+'.\nGOTO '+(nNo+1)+'\nN'+(nNo+2)+'\nIF [#108 GT #109] GOTO '+nNo+'\n';
-          } else
-          s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB0+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\nG1 Z#108 F'+op.ilr+'.\n'+(op.tYon==='climb'?'G3':'G2')+' I-'+kVo+' J0.\nIF [#108 GT #109] GOTO '+nNo+'\n';
-          if(tMerkez) s+='G1 X'+vx+' Y'+vy+' F'+op.ilr+'.\n';
           nNo+=100;
         });
         s+='G0 Z#116.\n\n';
@@ -2858,7 +3297,113 @@ function hesapla(){
     });
     return s;
   }
+  function yeniPatternKod(op,isB180,zSt){
+    var zTop=isB180&&v.mTip!=='dik'?'#114':'#116';
+    var zBase=isB180?r180(op):'#115';
+    var fx=function(val){return isB180?('[#103 - '+fm(val)+']'):(fm(val)+'.');};
+    var s='';
+    if(op.tip==='daireCep'){
+      var cx=parseFloat(op.dcX)||0,cy=parseFloat(op.dcY)||0;
+      var cap=parseFloat(op.dcCap)||100,tk=parseFloat(op.dcTkCap)||20;
+      var der=parseFloat(op.dcDer)||15,pasZ=Math.max(0.1,parseFloat(op.dcPasZ)||3);
+      var pct=Math.max(10,Math.min(95,parseFloat(op.dcStepPct)||60));
+      var fin=Math.max(0,parseFloat(op.dcFinPay)||0);
+      var yon=op.dcYon==='G2'?'G2':'G3';
+      var rFin=Math.max(0,(cap-tk)/2);
+      var rMax=Math.max(0,rFin-fin);
+      var stepR=Math.max(0.5,tk*(pct/100));
+      var zKat=Math.max(1,Math.ceil(der/pasZ));
+      var fPlunge=Math.max(50,Math.round((op.ilr||1000)/3));
+      s+='(DAIRESEL CEP '+(isB180?'B180 ':'B0 ')+'O'+fm(cap)+' TK:'+fm(tk)+' DER:'+fm(der)+')\n';
+      s+='G0 X'+fx(cx)+' Y'+fm(cy)+'. Z'+zTop+'.\n';
+      s+='G0 Z'+zSt+'.\n';
+      s+='#109 = '+zR(zBase,fm(der))+'  (HEDEF Z)\n';
+      for(var zi=1;zi<=zKat;zi++){
+        var zCur=Math.min(der,zi*pasZ);
+        s+='(KAT '+zi+'/'+zKat+' Z=-'+fm(zCur)+')\n';
+        s+='G1 X'+fx(cx)+' Y'+fm(cy)+'. Z['+zBase+' - '+fm(zCur)+'] F'+fPlunge+'.\n';
+        if(rMax>0){
+          for(var rr=stepR;rr<rMax-0.001;rr+=stepR){
+            s+='G1 X'+fx(cx+rr)+' Y'+fm(cy)+'. F'+op.ilr+'.\n';
+            s+=yon+' X'+fx(cx+rr)+' Y'+fm(cy)+'. I[-'+fm(rr)+'] J0. F'+op.ilr+'.\n';
+          }
+          s+='G1 X'+fx(cx+rMax)+' Y'+fm(cy)+'. F'+op.ilr+'.\n';
+          s+=yon+' X'+fx(cx+rMax)+' Y'+fm(cy)+'. I[-'+fm(rMax)+'] J0. F'+op.ilr+'.\n';
+        }
+        if(fin>0&&rFin>rMax+0.001){
+          s+='G1 X'+fx(cx+rFin)+' Y'+fm(cy)+'. F'+Math.max(50,Math.round((op.ilr||1000)*0.7))+'.\n';
+          s+=yon+' X'+fx(cx+rFin)+' Y'+fm(cy)+'. I[-'+fm(rFin)+'] J0. F'+Math.max(50,Math.round((op.ilr||1000)*0.7))+'.\n';
+        }
+        s+='G1 X'+fx(cx)+' Y'+fm(cy)+'. F'+op.ilr+'.\n';
+      }
+      s+='G0 Z'+zTop+'.\n';
+      return s;
+    }
+    if(op.tip==='pah'){
+      var pcx=parseFloat(op.phCx)||0,pcy=parseFloat(op.phCy)||0;
+      var pD=parseFloat(op.phCap)||60,pC=parseFloat(op.phPah)||2,pTk=parseFloat(op.phTkCap)||20;
+      var halfA=(parseFloat(op.phUca)||90)*Math.PI/360,tanA=Math.tan(halfA)||1;
+      var pEx=parseFloat(op.phDerEx)||1.5,pYon=op.phYon==='G2'?'G2':'G3';
+      var pZ=pC+pEx;
+      var pR=Math.max(0.1,op.phMod==='dis'?(pD/2+pTk/2-pEx*tanA):(pD/2-pTk/2+pEx*tanA));
+      var leadX=op.phMod==='dis'?(pR+pTk*0.6+2):0;
+      s+='(PAH KIRMA '+(isB180?'B180 ':'B0 ')+(op.phMod==='dis'?'DIS':'IC')+' O'+fm(pD)+' C'+fm(pC)+')\n';
+      s+='G0 X'+fx(pcx+leadX)+' Y'+fm(pcy)+'. Z'+zTop+'.\n';
+      s+='G0 Z'+zSt+'.\n';
+      s+='G1 Z['+zBase+' - '+fm(pZ)+'] F'+Math.max(50,Math.round((op.ilr||800)/3))+'.\n';
+      s+='G1 X'+fx(pcx+pR)+' Y'+fm(pcy)+'. F'+op.ilr+'.\n';
+      s+=pYon+' X'+fx(pcx+pR)+' Y'+fm(pcy)+'. I[-'+fm(pR)+'] J0. F'+op.ilr+'.\n';
+      s+='G1 X'+fx(pcx+leadX)+' Y'+fm(pcy)+'. F'+op.ilr+'.\n';
+      s+='G0 Z'+zTop+'.\n';
+      return s;
+    }
+    if(op.tip==='pcd'||op.tip==='matris'){
+      var pts=[];
+      var cev=op.tip==='pcd'?(op.pcdCevrim||'G83'):(op.mtCevrim||'G83');
+      var der2=op.tip==='pcd'?(parseFloat(op.pcdDer)||25):(parseFloat(op.mtDer)||25);
+      var qVal=op.tip==='pcd'?(parseFloat(op.pcdQ)||5):(parseFloat(op.mtQ)||5);
+      var hatve=op.tip==='pcd'?(parseFloat(op.pcdHatve)||1.5):(parseFloat(op.mtHatve)||1.5);
+      if(op.tip==='pcd'){
+        var nH=Math.max(1,parseInt(op.pcdAdet)||6),rP=(parseFloat(op.pcdCap)||150)/2;
+        var a0=parseFloat(op.pcdBasAci)||0,aStep=parseFloat(op.pcdAdimAci)>0?parseFloat(op.pcdAdimAci):(360/nH);
+        var cxP=parseFloat(op.pcdX)||0,cyP=parseFloat(op.pcdY)||0;
+        for(var i=0;i<nH;i++){
+          var ang=(a0+i*aStep)*Math.PI/180;
+          pts.push({x:cxP+rP*Math.cos(ang),y:cyP+rP*Math.sin(ang)});
+        }
+        s+='(PCD '+(isB180?'B180 ':'B0 ')+'O'+fm(rP*2)+' '+nH+' DELIK '+cev+')\n';
+      } else {
+        var nx=Math.max(1,parseInt(op.mtNx)||3),ny=Math.max(1,parseInt(op.mtNy)||2);
+        var mx0=parseFloat(op.mtX)||0,my0=parseFloat(op.mtY)||0;
+        var dx=parseFloat(op.mtDx)||50,dy=parseFloat(op.mtDy)||50;
+        var zz=op.mtZigzag!==false;
+        for(var ri=0;ri<ny;ri++){
+          for(var ci=0;ci<nx;ci++){
+            var col=(zz&&ri%2===1)?(nx-1-ci):ci;
+            pts.push({x:mx0+col*dx,y:my0+ri*dy});
+          }
+        }
+        s+='(MATRIS '+(isB180?'B180 ':'B0 ')+nx+'X'+ny+' '+cev+')\n';
+      }
+      var fCyc=cev==='G84'?fm((parseFloat(op.dev)||500)*hatve):(op.ilr||200);
+      var qStr=cev==='G83'?(' Q'+fm(qVal)):'';
+      if(cev==='G84'&&v.mPostProc!=='siemens')s+='M29 S'+op.dev+'\n';
+      pts.forEach(function(pt,idx){
+        if(idx===0){
+          s+='G0 X'+fx(pt.x)+' Y'+fm(pt.y)+'. Z'+zTop+'.\n';
+          s+='G98 '+cev+' Z['+zBase+' - '+fm(der2)+'] R'+zSt+qStr+' F'+fCyc+'.\n';
+        } else {
+          s+='    X'+fx(pt.x)+' Y'+fm(pt.y)+'.\n';
+        }
+      });
+      s+='G80\n';
+      return s;
+    }
+    return '';
+  }
+
   function yB0Yeni(op){
+    if(op.tip==='daireCep'||op.tip==='pah'||op.tip==='pcd'||op.tip==='matris')return yeniPatternKod(op,false,'#115');
     var ek1d=op.ek1Diag||0,ek1y=op.ek1YF||0,ek2d=op.ek2Diag||0,ek2y=op.ek2YF||0;
     var ek3d=op.ek3Diag||0,ek3y=op.ek3YF||0,ek4d=op.ek4Diag||0,ek4y=op.ek4YF||0;
     var ek5d=op.ek5Diag||0,ek5y=op.ek5YF||0,ek6d=op.ek6Diag||0,ek6y=op.ek6YF||0;
@@ -3150,6 +3695,8 @@ function hesapla(){
     var ek5d=op.ek5Diag||0,ek5y=op.ek5YF||0,ek6d=op.ek6Diag||0,ek6y=op.ek6YF||0;
     // B180 versiyonu - koordinatlar ters (ayna)
     var v2=getV();
+    var zStInit=v2.v6>0?'#117':'#112';
+    if(op.tip==='daireCep'||op.tip==='pah'||op.tip==='pcd'||op.tip==='matris')return yeniPatternKod(op,true,zStInit);
     var s='';
     var xp=G.length>0?(op.dDiag?'[#103 - '+gVX(0)+']':fm(op.dX)+'.'):((op.dDiag||(!op.dX&&!op.dY))?'[#103 - #124]':(fm(op.dX)+'.'));
     var yp=G.length>0?(op.dDiag?gVY(0):fm(op.dY)+'.'):((op.dDiag||(!op.dX&&!op.dY))?'#125':(fm(op.dY)+'.'));
@@ -3496,20 +4043,8 @@ function hesapla(){
           var kCap=(kd.cap>0)?kd.cap:(parseFloat(g.b180c)||0), kTkN=(kd.tk>0)?kd.tk:_tkN, kOffN=(kCap-kTkN)/2, kVo=(kd.cap>0||kd.tk>0)?'#199':voff;
           s+='(--- B180 '+(gi+1)+'. DELIK'+(kList.length>1?' '+(ki+1)+'. KADEME':'')+(b180z!==0?' [Z ofset:'+b180z+']':'')+' ---)\n';
           s+=kdDelta(kd)+'#123 = 0\n#109 = '+zHdB180+'  (HEDEF Z)\n';
-          var ofsT=kdOfsLines(kd,KV,'#'+gCapN(ri,'b180'));
-          if(cbOn) s+=ofsT+cbLines(op,kVo,KV.TK);
-          if(!tMerkez180 && ki===0) s+='G0 X[#103 - '+vx+' - '+(cbOn?'#920':voff)+'] Y'+vy+' Z#114.\n';
-          if(!cbOn) s+=ofsT;
-          s+='G0 Z'+zStB180+'.\n';
-          if(!tMerkez180 && ki>0 && (cbOn||kOffN!==_pCap)) s+='G1 X[#103 - '+vx+' - '+(cbOn?'#920':kVo)+'] Y'+vy+' F'+tFP180+'.\n';
+          s+=tarGovde(true,{vx:vx,vy:vy,voff:voff,kd:kd,ki:ki,KV:KV,kVo:kVo,kOffN:kOffN,pCap:_pCap,zSt:zStB180,ofsT:kdOfsLines(kd,KV,'#'+gCapN(ri,'b180')),tMerkez:tMerkez180,tFP:tFP180,nNo:nNo},op);
           _pCap=kOffN;
-          if(tMerkez180) s+='G1 X[#103 - '+vx+' - '+(cbOn?'#920':kVo)+'] Y'+vy+' F'+tFP180+'.\n';
-          if(cbOn){
-            var cG=(op.tYon==='climb'?'G3':'G2');
-            s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB180+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\n#923 = #920\nG1 X[#103 - '+vx+' - #923] Y'+vy+' F'+tFP180+'.\nG1 Z#108 F'+op.ilr+'.\nN'+(nNo+1)+'\n'+cG+' I#923 J0 F'+op.ilr+'.\nIF [#923 GE #922] GOTO '+(nNo+2)+'\n#923 = #923 + #921\nIF [#923 GT #922] THEN #923 = #922\nG1 X[#103 - '+vx+' - #923] Y'+vy+' F'+tFP180+'.\nGOTO '+(nNo+1)+'\nN'+(nNo+2)+'\nIF [#108 GT #109] GOTO '+nNo+'\n';
-          } else
-          s+='N'+nNo+'\n#123 = #123 + 1\n#108 = '+zStB180+' - #123 * #7\nIF [#108 LT #109] THEN #108 = #109\nG1 Z#108 F'+op.ilr+'.\n'+(op.tYon==='climb'?'G3':'G2')+' I'+kVo+' J0.\nIF [#108 GT #109] GOTO '+nNo+'\n';
-          if(tMerkez180) s+='G1 X[#103 - '+vx+'] Y'+vy+' F'+op.ilr+'.\n';
           nNo+=100;
         });
         s+='G0 Z#114.\n\n';
@@ -3716,10 +4251,10 @@ function hesapla(){
       sTr=op.tr;
       sTK=op.tNo;
     } else {
-      if(ilk||sTr!==op.tr){if(v.mTip!=='dik'){if(!ilk)prog+='Y500.\n';if(v.bKonum==='makro')prog+=(op.tr==='b0'?'M100(B0)':'M101(B180)')+'\n';else prog+='M11\nG0 '+(op.tr==='b0'?'B0':'B180')+'.\nG4 X1\nM10\n';}if(ilk)prog+='G54\n';sTr=op.tr;}
+      if(ilk||sTr!==op.tr){if(v.mTip!=='dik'){if(!ilk)prog+='Y500.\n';var _bm=_pp.bMove(op.tr,v.bKonum);if(_bm)prog+=_bm+'\n';}if(ilk&&v.mPostProc==='fanuc_hbm')prog+='G54\n';sTr=op.tr;}
       prog+=yTK(op);
     }
-    var grubsuz=['durdurma','makroCagri','matkap','udrill','dis','diskalemi','fineboring','yuzeyTarama','backboring','helikal','pocket','kontur','helikalDis','agizBicagi'];
+    var grubsuz=['durdurma','makroCagri','matkap','udrill','dis','diskalemi','fineboring','yuzeyTarama','backboring','helikal','pocket','daireCep','kontur','pah','pcd','matris','helikalDis','agizBicagi'];
     var trBagımsız=['durdurma','makroCagri','agizBicagi'];
     if(grubsuz.indexOf(op.tip)>=0){
       if(trBagımsız.indexOf(op.tip)>=0) prog+=yB0Yeni(op);
@@ -3738,44 +4273,57 @@ function hesapla(){
       prog=prog.slice(0,_zSt)+_ch.slice(0,_k)+_zs+_ch.slice(_k);}
     ilk=false;
   });
-  if(v.mTip==='dik'){prog+='M5\nG91 G28 Z0\nG91 G28 Y0\nM30\n%';}else{prog+='M5\nM11\nG91 G28 Z0\nG91 G28 Y0\nG91 G28 B0\nM30\n%';}
+  prog+=_pp.footer(v)+(_pp.endMark?'\n'+_pp.endMark:'');
   // Son operasyondan sonra gereksiz Y500 kaldır
-  prog = prog.replace(/Y500\.\n\nM5/g, '\nM5');
-  prog = prog.replace(/Y500\.\nM5/g, 'M5');
-  sonProg=prog;
-
-  // Çıktı
-  // ===== POST PROCESS =====
+  prog = prog.replace(/Y500\.\n\nM0?5/g, '\nM5');
+  prog = prog.replace(/Y500\.\nM0?5/g, 'M5');
   // Türkçe karakter temizle (makina okuyamaz)
   prog=prog.replace(/[şŞ]/g,'S').replace(/[ğĞ]/g,'G').replace(/[üÜ]/g,'U').replace(/[ıİ]/g,'I').replace(/[öÖ]/g,'O').replace(/[çÇ]/g,'C');
+  prog=prog.replace(/\]\.(?=[\s;]|$)/g,']');
+  // Simülatör için ham Fanuc makro sürümünü sakla
+  window._rawFanucProg=prog;
+  sonProg=prog;
+
+  // ===== POST PROCESS =====
+  // Siemens değişken formatı (#100 -> R100) ve yorum stili ((...) -> ; ...)
+  if(v.mVarFmt==='siemens'){
+    prog=prog.replace(/#(\d+)/g,'R$1');
+  }
+  if(_pp.commentStyle==='semi'){
+    prog=prog.split('\n').map(function(ln){
+      var m=ln.match(/^\s*\(([^)]*)\)\s*$/);
+      if(m)return '; '+m[1];
+      return ln.replace(/\(([^)]*)\)/g,'; $1');
+    }).join('\n');
+  }
 
   // Noktalı virgül ekle (yorum satırları hariç)
   if(v.mNokVir){
     prog=prog.split('\n').map(function(ln){
       var t=ln.trim();
-      if(t===''||t==='%'||t.startsWith('(')||t.endsWith(';'))return ln;
+      if(t===''||t==='%'||t.startsWith('(')||t.startsWith(';')||t.endsWith(';'))return ln;
       return ln+';';
     }).join('\n');
   }
 
-  // N satır numarası ekle (sadece dik makina, yorum ve % hariç)
-  if(v.mTip==='dik'){
+  // N satır numarası ekle (profile veya manuel seçime göre, yorum ve % hariç)
+  if(_useN){
     var nStep=v.mNSatir||10,nCur=nStep;
     prog=prog.split('\n').map(function(ln){
       var t=ln.trim();
-      if(t===''||t==='%'||t.startsWith('('))return ln;
+      if(t===''||t==='%'||t.startsWith('(')||t.startsWith(';')||/^N\d+\b/.test(t))return ln;
       var nStr='N'+nCur+' ';
       nCur+=nStep;
       return nStr+ln;
     }).join('\n');
   }
 
-  prog=prog.replace(/\]\.(?=[\s;]|$)/g,']');   // ']' sonrasi nokta kontrolde hata verir
   document.getElementById('progout').textContent=prog;
+  sonProg=prog;
 
   // İstatistikler
   var satirlar=prog.split('\n').length;
-  var tkDeg=(prog.match(/M6 T/g)||[]).length;
+  var tkDeg=(prog.match(/M6\s*T\d+|T\d+\s+(?:D\d+\s+)?M0?6/g)||[]).length;
   var sureTahmini=Math.round((satirlar*0.3+tkDeg*2)/60*10)/10;
   document.getElementById('ps-satir').textContent=satirlar;
   document.getElementById('ps-tk').textContent=tkDeg;
@@ -3784,11 +4332,13 @@ function hesapla(){
 
   // Validator
   validatorCalistir(prog);
+  try{takimYoluCalistir(window._rawFanucProg||prog);}catch(e){}
 
   otoKaydet();
   goTab(3);
   progDogrula();
-  toast('✅ Program oluşturuldu! ('+satirlar+' satır)','');
+  if(typeof simReload==='function'){try{simReload(true);}catch(e){}}
+  toast('✅ Program oluşturuldu! ('+satirlar+' satır · '+_pp.ad+')','');
 }
 
 // ===== G-KOD VALİDATOR =====
@@ -3832,10 +4382,423 @@ function validatorCalistir(prog){
   card.style.display='block';
 }
 
+// ===== ANİMASYONLU G-KOD TAKIM YOLU SİMÜLASYONU =====
+var SIM={
+  segs:[],idx:0,playing:false,raf:null,lastTs:0,accum:0,
+  ox:0,oy:0,sc:1,drag:false,lx:0,ly:0,bounds:null,inited:false,
+  cutDist:0,rapidDist:0
+};
+
+function simEvalExpr(raw,vars){
+  if(raw===undefined||raw===null)return 0;
+  var s=String(raw).trim();
+  if(!s)return 0;
+  // Convert Fanuc brackets & functions safely
+  s=s.replace(/#(\d+)/g,function(_,n){var v=vars[n];return (v!==undefined&&isFinite(v))?('('+v+')'):'(0)';});
+  s=s.replace(/\bSQRT\s*\[/gi,'Math.sqrt(')
+     .replace(/\bABS\s*\[/gi,'Math.abs(')
+     .replace(/\bSIN\s*\[/gi,'Math.sin((Math.PI/180)*')
+     .replace(/\bCOS\s*\[/gi,'Math.cos((Math.PI/180)*')
+     .replace(/\bFIX\s*\[/gi,'Math.trunc(')
+     .replace(/\bROUND\s*\[/gi,'Math.round(');
+  // Balance bracket conversion for remaining [...] -> (...)
+  var out='',stack=[];
+  for(var i=0;i<s.length;i++){
+    var ch=s[i];
+    if(ch==='['){out+='(';stack.push('[');}
+    else if(ch===']'){
+      if(stack.length&&stack[stack.length-1]==='['){out+=')';stack.pop();}
+      else out+=')';
+    } else if(ch==='('){out+='(';stack.push('(');}
+    else if(ch===')'){out+=')';if(stack.length)stack.pop();}
+    else out+=ch;
+  }
+  // Safe whitelist check
+  if(/[^0-9eE+\-*/().,\sMathsqrtabincofxd]/.test(out.replace(/Math\.(sqrt|abs|sin|cos|trunc|round|PI)/g,''))){
+    var f=parseFloat(out);return isFinite(f)?f:0;
+  }
+  try{
+    var val=Function('"use strict";return ('+out+');')();
+    return (typeof val==='number'&&isFinite(val))?val:0;
+  }catch(e){var f2=parseFloat(s);return isFinite(f2)?f2:0;}
+}
+
+function simEvalCond(cond,vars){
+  var m=cond.match(/^(.*?)\b(LT|LE|GT|GE|EQ|NE)\b(.*)$/i);
+  if(!m)return simEvalExpr(cond,vars)!==0;
+  var a=simEvalExpr(m[1],vars),b=simEvalExpr(m[3],vars),op=m[2].toUpperCase();
+  if(op==='LT')return a<b-1e-9;
+  if(op==='LE')return a<=b+1e-9;
+  if(op==='GT')return a>b+1e-9;
+  if(op==='GE')return a>=b-1e-9;
+  if(op==='EQ')return Math.abs(a-b)<1e-6;
+  if(op==='NE')return Math.abs(a-b)>=1e-6;
+  return false;
+}
+
+function simParseWord(line,letter,vars){
+  // Match LETTER followed by either bracketed expression [...] or #var or number
+  var re=new RegExp('(?:^|\\s)'+letter+'\\s*(\\[(?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])*\\]|#\\d+|-?\\d*\\.?\\d+)','i');
+  var m=line.match(re);
+  if(!m)return null;
+  var tok=m[1];
+  if(tok[0]==='[')tok=tok.slice(1,-1);
+  var val=simEvalExpr(tok,vars);
+  return isFinite(val)?val:null;
+}
+
+function simParseProgram(rawText){
+  var segs=[];
+  if(!rawText)return segs;
+  var v=getV();
+  var vars={
+    '1':v.v999||0,'6':v.emn||2,'8':v.v8||0,'9':v.v9||0,
+    '10':v.v10||500,'11':v.v11||64,'100':v.mX||0,'101':0,'102':v.mX||0,
+    '103':0,'110':v.mZ||0,'111':(v.v10||500)-2*(v.mZ-(v.v999||v.mZ||0)),
+    '114':v.v116||600,'115':(v.v8||0)+(v.emn||2),'116':v.v116||600,
+    '999':v.v999||0,'5221':0
+  };
+  var lines=rawText.replace(/\r/g,'').split('\n');
+  var labels={};
+  lines.forEach(function(ln,li){
+    var m=ln.trim().match(/^N(\d+)\b/i);
+    if(m)labels[m[1]]=li;
+  });
+  var x=0,y=0,z=vars['116']||200,b=0,t=1,f=0,motion='G0',absMode=true,cycle=null,cycleR=0,cycleZ=0;
+  var pc=0,iter=0,maxIter=18000;
+  var cutDist=0,rapidDist=0;
+  var pushSeg=function(nx,ny,nz,type,li,raw,extra){
+    var dx=nx-x,dy=ny-y,dz=nz-z;
+    var dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    if(extra&&extra.r>0){dist=Math.PI*2*extra.r;}
+    if(dist>1e-5||type==='hole'){
+      var seg={x1:x,y1:y,z1:z,x2:nx,y2:ny,z2:nz,type:type,b:b,t:t,f:f,lineNo:li+1,rawLine:raw.trim()};
+      if(extra){seg.cx=extra.cx;seg.cy=extra.cy;seg.r=extra.r;seg.cw=extra.cw;seg.isFull=extra.isFull;}
+      segs.push(seg);
+      if(type==='G0')rapidDist+=dist;else cutDist+=dist;
+    }
+    x=nx;y=ny;z=nz;
+  };
+  while(pc<lines.length&&iter<maxIter){
+    iter++;
+    var orig=lines[pc];
+    var clean=orig.replace(/;.*$/,'').replace(/\([^)]*\)/g,'').trim();
+    if(!clean||clean==='%'||/^O\d+/i.test(clean)){pc++;continue;}
+    // Strip leading Nxxx label only when there's code after it
+    var nOnly=clean.match(/^N(\d+)$/i);
+    if(nOnly){pc++;continue;}
+    clean=clean.replace(/^N\d+\s+/i,'');
+    // IF [...] GOTO / THEN
+    var ifGoto=clean.match(/^IF\s*\[(.*)\]\s*GOTO\s*N?(\d+)/i);
+    if(ifGoto){
+      if(simEvalCond(ifGoto[1],vars)&&labels[ifGoto[2]]!==undefined){pc=labels[ifGoto[2]];continue;}
+      pc++;continue;
+    }
+    var ifThen=clean.match(/^IF\s*\[(.*)\]\s*THEN\s*#(\d+)\s*=\s*(.+)$/i);
+    if(ifThen){
+      if(simEvalCond(ifThen[1],vars))vars[ifThen[2]]=simEvalExpr(ifThen[3],vars);
+      pc++;continue;
+    }
+    var gotoM=clean.match(/^GOTO\s*N?(\d+)/i);
+    if(gotoM&&labels[gotoM[1]]!==undefined){pc=labels[gotoM[1]];continue;}
+    // Variable assignment
+    var varM=clean.match(/^#(\d+)\s*=\s*(.+)$/);
+    if(varM){
+      vars[varM[1]]=simEvalExpr(varM[2],vars);
+      pc++;continue;
+    }
+    // Tool / B axis / mode
+    var tM=clean.match(/\bT(\d+)/i);if(tM)t=parseInt(tM[1])||t;
+    var fW=simParseWord(clean,'F',vars);if(fW!==null&&fW>0)f=fW;
+    if(/\bM100\b/i.test(clean))b=0;
+    else if(/\bM101\b/i.test(clean))b=180;
+    var bW=simParseWord(clean,'B',vars);
+    if(bW!==null&&!/G28/i.test(clean))b=(Math.abs(bW-180)<10)?180:0;
+    if(/\bG90\b/i.test(clean))absMode=true;
+    if(/\bG91\b/i.test(clean))absMode=false;
+    if(/\bG28\b/i.test(clean)){pc++;continue;}
+    if(/\bG80\b/i.test(clean)){cycle=null;pc++;continue;}
+    if(/\bG0?0\b/i.test(clean))motion='G0';
+    else if(/\bG0?1\b/i.test(clean))motion='G1';
+    else if(/\bG0?2\b/i.test(clean))motion='G2';
+    else if(/\bG0?3\b/i.test(clean))motion='G3';
+    var cycM=clean.match(/\b(G81|G82|G83|G84|G85|G86|G87|G74|G76)\b/i);
+    if(cycM){cycle=cycM[1].toUpperCase();motion='CYCLE';}
+    var nxW=simParseWord(clean,'X',vars);
+    var nyW=simParseWord(clean,'Y',vars);
+    var nzW=simParseWord(clean,'Z',vars);
+    var rW=simParseWord(clean,'R',vars);
+    var iW=simParseWord(clean,'I',vars);
+    var jW=simParseWord(clean,'J',vars);
+    if(cycM&&rW!==null)cycleR=rW;
+    if(cycM&&nzW!==null)cycleZ=absMode?nzW:(z+nzW);
+    var hasXY=(nxW!==null||nyW!==null);
+    var hasZ=(nzW!==null);
+    var tx=(nxW!==null)?(absMode?nxW:x+nxW):x;
+    var ty=(nyW!==null)?(absMode?nyW:y+nyW):y;
+    var tz=(nzW!==null)?(absMode?nzW:z+nzW):z;
+    if(cycle&&hasXY){
+      var safeZ=z;
+      pushSeg(tx,ty,safeZ,'G0',pc,orig);
+      pushSeg(tx,ty,cycleR,'G0',pc,orig);
+      pushSeg(tx,ty,cycleZ,'hole',pc,orig);
+      pushSeg(tx,ty,safeZ,'G0',pc,orig);
+    } else if(cycle&&cycM&&!hasXY&&hasZ){
+      var safeZ2=z;
+      pushSeg(x,y,cycleR,'G0',pc,orig);
+      pushSeg(x,y,cycleZ,'hole',pc,orig);
+      pushSeg(x,y,safeZ2,'G0',pc,orig);
+    } else if((motion==='G2'||motion==='G3')&&(iW!==null||jW!==null)){
+      var ii=iW||0,jj=jW||0;
+      var cx=x+ii,cy=y+jj;
+      var rad=Math.sqrt(ii*ii+jj*jj);
+      var isFull=(Math.hypot(tx-x,ty-y)<1e-3);
+      pushSeg(tx,ty,tz,motion,pc,orig,{cx:cx,cy:cy,r:rad,cw:(motion==='G2'),isFull:isFull});
+    } else if(hasXY||hasZ){
+      pushSeg(tx,ty,tz,motion==='CYCLE'?'G1':motion,pc,orig);
+    }
+    pc++;
+  }
+  SIM.cutDist=cutDist;
+  SIM.rapidDist=rapidDist;
+  return segs;
+}
+
+function simProjectPt(x,y,z,view){
+  if(view==='xz')return {u:x,v:z};
+  if(view==='yz')return {u:y,v:z};
+  if(view==='iso')return {u:(x-y)*0.866,v:(x+y)*0.45+z*0.75};
+  return {u:x,v:y};
+}
+
+function simFilteredSegs(){
+  var bf=(document.getElementById('simBFilter')||{}).value||'all';
+  if(bf==='all')return SIM.segs;
+  var bi=parseInt(bf);
+  return SIM.segs.filter(function(s){return s.b===bi;});
+}
+
+function simFit(){
+  var cv=document.getElementById('simCanvas');if(!cv)return;
+  var view=(document.getElementById('simView')||{}).value||'xy';
+  var arr=simFilteredSegs();
+  if(!arr.length){SIM.sc=1;SIM.ox=cv.width/2;SIM.oy=cv.height/2;SIM.bounds=null;simDraw();return;}
+  var minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
+  var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
+  var inc=function(x,y,z){
+    var p=simProjectPt(x,y,z,view);
+    if(p.u<minU)minU=p.u;if(p.u>maxU)maxU=p.u;
+    if(p.v<minV)minV=p.v;if(p.v>maxV)maxV=p.v;
+    if(x<minX)minX=x;if(x>maxX)maxX=x;
+    if(y<minY)minY=y;if(y>maxY)maxY=y;
+    if(z<minZ)minZ=z;if(z>maxZ)maxZ=z;
+  };
+  arr.forEach(function(s){
+    inc(s.x1,s.y1,s.z1);inc(s.x2,s.y2,s.z2);
+    if(s.r>0){inc(s.cx-s.r,s.cy-s.r,s.z2);inc(s.cx+s.r,s.cy+s.r,s.z2);}
+  });
+  var wU=Math.max(20,maxU-minU),hV=Math.max(20,maxV-minV);
+  var pad=34;
+  SIM.sc=Math.min((cv.width-pad*2)/wU,(cv.height-pad*2)/hV);
+  SIM.ox=cv.width/2-((minU+maxU)/2)*SIM.sc;
+  SIM.oy=cv.height/2+((minV+maxV)/2)*SIM.sc;
+  SIM.bounds={minX:minX,maxX:maxX,minY:minY,maxY:maxY,minZ:minZ,maxZ:maxZ};
+  simDraw();
+}
+
+function simBindCanvas(){
+  var cv=document.getElementById('simCanvas');if(!cv||SIM.inited)return;
+  SIM.inited=true;
+  cv.addEventListener('mousedown',function(e){SIM.drag=true;SIM.lx=e.clientX;SIM.ly=e.clientY;cv.style.cursor='grabbing';});
+  window.addEventListener('mouseup',function(){SIM.drag=false;if(cv)cv.style.cursor='grab';});
+  window.addEventListener('mousemove',function(e){
+    if(!SIM.drag)return;
+    SIM.ox+=e.clientX-SIM.lx;SIM.oy+=e.clientY-SIM.ly;
+    SIM.lx=e.clientX;SIM.ly=e.clientY;
+    simDraw();
+  });
+  cv.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var rect=cv.getBoundingClientRect();
+    var mx=(e.clientX-rect.left)*(cv.width/rect.width);
+    var my=(e.clientY-rect.top)*(cv.height/rect.height);
+    var k=e.deltaY>0?0.88:1.14;
+    SIM.ox=mx-(mx-SIM.ox)*k;
+    SIM.oy=my-(my-SIM.oy)*k;
+    SIM.sc*=k;
+    simDraw();
+  },{passive:false});
+}
+
+function simReload(quiet){
+  simStop();
+  simBindCanvas();
+  var src=window._rawFanucProg||sonProg||'';
+  if(!src){
+    SIM.segs=[];SIM.idx=0;
+    var ro=document.getElementById('simReadout');if(ro)ro.textContent='Önce Operasyon sekmesinden program oluşturun.';
+    simDraw();return;
+  }
+  SIM.segs=simParseProgram(src);
+  SIM.idx=SIM.segs.length;
+  var sl=document.getElementById('simSlider');
+  if(sl){sl.max=SIM.segs.length;sl.value=SIM.idx;}
+  simFit();
+  if(!quiet)toast('🎬 '+SIM.segs.length+' hareket simülasyona yüklendi','');
+}
+
+function simDraw(){
+  var cv=document.getElementById('simCanvas');if(!cv)return;
+  var ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height;
+  ctx.fillStyle='#050811';
+  ctx.fillRect(0,0,W,H);
+  var view=(document.getElementById('simView')||{}).value||'xy';
+  var bf=(document.getElementById('simBFilter')||{}).value||'all';
+  var toS=function(x,y,z){var p=simProjectPt(x,y,z,view);return {x:p.u*SIM.sc+SIM.ox,y:-p.v*SIM.sc+SIM.oy};};
+
+  // Grid
+  var gStep=Math.pow(10,Math.floor(Math.log10(Math.max(1,80/Math.max(0.01,SIM.sc)))));
+  if(gStep*SIM.sc<25)gStep*=5;
+  ctx.strokeStyle='#111c33';ctx.lineWidth=1;
+  var uMin=(-SIM.ox)/SIM.sc,uMax=(W-SIM.ox)/SIM.sc;
+  var vMin=(SIM.oy-H)/SIM.sc,vMax=(SIM.oy)/SIM.sc;
+  var x0g=Math.floor(uMin/gStep)*gStep,y0g=Math.floor(vMin/gStep)*gStep;
+  for(var gx=x0g;gx<=uMax;gx+=gStep){var sx=gx*SIM.sc+SIM.ox;ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,H);ctx.stroke();}
+  for(var gy=y0g;gy<=vMax;gy+=gStep){var sy=-gy*SIM.sc+SIM.oy;ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();}
+
+  // Origin axes
+  var org=toS(0,0,0);
+  ctx.strokeStyle='#1e3a5f';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,org.y);ctx.lineTo(W,org.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(org.x,0);ctx.lineTo(org.x,H);ctx.stroke();
+  ctx.fillStyle='#64748b';ctx.font='10px monospace';
+  ctx.fillText(view==='xz'?'X':view==='yz'?'Y':'X',W-14,Math.min(H-6,Math.max(12,org.y-4)));
+  ctx.fillText(view==='xy'?'Y':'Z',Math.min(W-14,Math.max(4,org.x+4)),12);
+
+  var nDraw=Math.min(SIM.idx,SIM.segs.length);
+  var lastSeg=null;
+  for(var i=0;i<nDraw;i++){
+    var s=SIM.segs[i];
+    if(bf!=='all'&&s.b!==parseInt(bf))continue;
+    var active=(i===nDraw-1);
+    var p1=toS(s.x1,s.y1,s.z1),p2=toS(s.x2,s.y2,s.z2);
+    ctx.save();
+    if(s.type==='G0'){
+      ctx.strokeStyle=active?'#fde047':'rgba(245,158,11,0.45)';
+      ctx.lineWidth=active?2:1;
+      ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+    } else if(s.type==='hole'){
+      ctx.strokeStyle=active?'#ffffff':'#ff66aa';
+      ctx.lineWidth=active?2.5:1.6;
+      ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+      ctx.beginPath();ctx.arc(p2.x,p2.y,active?6:4,0,Math.PI*2);ctx.stroke();
+    } else if((s.type==='G2'||s.type==='G3')&&s.r>0){
+      ctx.strokeStyle=active?'#ffffff':'#00ff88';
+      ctx.lineWidth=active?2.6:1.6;
+      var steps=s.isFull?36:24;
+      var a1=Math.atan2(s.y1-s.cy,s.x1-s.cx);
+      var a2=Math.atan2(s.y2-s.cy,s.x2-s.cx);
+      var da;
+      if(s.isFull)da=s.cw?-Math.PI*2:Math.PI*2;
+      else{da=a2-a1;if(s.cw&&da>=0)da-=Math.PI*2;if(!s.cw&&da<=0)da+=Math.PI*2;}
+      ctx.beginPath();
+      for(var k=0;k<=steps;k++){
+        var frac=k/steps,ang=a1+da*frac;
+        var ax=s.cx+s.r*Math.cos(ang),ay=s.cy+s.r*Math.sin(ang),az=s.z1+(s.z2-s.z1)*frac;
+        var ap=toS(ax,ay,az);
+        if(k===0)ctx.moveTo(ap.x,ap.y);else ctx.lineTo(ap.x,ap.y);
+      }
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle=active?'#ffffff':'#00e5ff';
+      ctx.lineWidth=active?2.6:1.5;
+      ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+    }
+    ctx.restore();
+    lastSeg=s;
+  }
+
+  // Tool head marker
+  if(lastSeg){
+    var tp=toS(lastSeg.x2,lastSeg.y2,lastSeg.z2);
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath();ctx.arc(tp.x,tp.y,5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#00e5ff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(tp.x,tp.y,8,0,Math.PI*2);ctx.stroke();
+  }
+
+  // Empty overlay
+  if(!SIM.segs.length){
+    ctx.fillStyle='#64748b';ctx.font='13px "Segoe UI",Arial';ctx.textAlign='center';
+    ctx.fillText('Takım yolunu görmek için önce Program Oluştur\'a tıklayın',W/2,H/2);
+    ctx.textAlign='left';
+  }
+
+  // Readout & stats
+  var ro=document.getElementById('simReadout');
+  if(ro&&lastSeg){
+    ro.innerHTML='<span style="color:var(--ac)">X:'+fm(lastSeg.x2)+'</span>  <span style="color:var(--ac3)">Y:'+fm(lastSeg.y2)+'</span>  <span style="color:#fbbf24">Z:'+fm(lastSeg.z2)+'</span>  |  B'+lastSeg.b+'  T'+lastSeg.t+(lastSeg.f?'  F'+fm(lastSeg.f):'')+'  |  <span style="color:var(--tx3)">'+nDraw+'/'+SIM.segs.length+'</span><br><span style="color:#94a3b8">Satır '+lastSeg.lineNo+':</span> <span style="color:#e2e8f0">'+escapeHtml(lastSeg.rawLine)+'</span>';
+  }
+  var st=document.getElementById('simStats');
+  if(st&&SIM.bounds){
+    var b=SIM.bounds;
+    st.innerHTML='<div>X: <b>'+fm(b.minX)+' .. '+fm(b.maxX)+' mm</b></div>'
+      +'<div>Y: <b>'+fm(b.minY)+' .. '+fm(b.maxY)+' mm</b></div>'
+      +'<div>Z: <b>'+fm(b.minZ)+' .. '+fm(b.maxZ)+' mm</b></div>'
+      +'<div>Kesme: <b>'+fm(SIM.cutDist)+' mm</b> · Hızlı: <b>'+fm(SIM.rapidDist)+' mm</b></div>';
+  }
+}
+
+function simSeek(val){SIM.idx=Math.max(0,Math.min(SIM.segs.length,val));simDraw();}
+function simStep(d){simStop();SIM.idx=Math.max(0,Math.min(SIM.segs.length,SIM.idx+d));var sl=document.getElementById('simSlider');if(sl)sl.value=SIM.idx;simDraw();}
+function simReset(){simStop();SIM.idx=0;var sl=document.getElementById('simSlider');if(sl)sl.value=0;simDraw();}
+function simStop(){
+  SIM.playing=false;
+  if(SIM.raf){cancelAnimationFrame(SIM.raf);SIM.raf=null;}
+  var btn=document.getElementById('simPlayBtn');if(btn)btn.textContent='▶ Oynat';
+}
+function simTogglePlay(){
+  if(SIM.playing){simStop();return;}
+  if(!SIM.segs.length){simReload();if(!SIM.segs.length)return;}
+  if(SIM.idx>=SIM.segs.length)SIM.idx=0;
+  SIM.playing=true;SIM.lastTs=0;SIM.accum=0;
+  var btn=document.getElementById('simPlayBtn');if(btn)btn.textContent='⏸ Duraklat';
+  var tick=function(ts){
+    if(!SIM.playing)return;
+    if(!SIM.lastTs)SIM.lastTs=ts;
+    var dt=Math.min(100,ts-SIM.lastTs)/1000;SIM.lastTs=ts;
+    var spd=parseFloat((document.getElementById('simSpeed')||{}).value)||1;
+    SIM.accum+=dt*spd*6;
+    if(SIM.accum>=1){
+      var step=Math.floor(SIM.accum);SIM.accum-=step;
+      SIM.idx=Math.min(SIM.segs.length,SIM.idx+step);
+      var sl=document.getElementById('simSlider');if(sl)sl.value=SIM.idx;
+      simDraw();
+    }
+    if(SIM.idx>=SIM.segs.length){simStop();return;}
+    SIM.raf=requestAnimationFrame(tick);
+  };
+  SIM.raf=requestAnimationFrame(tick);
+}
+
 // ===== SİMÜLASYON =====
 function renderSim(){
+  // Tab 1'deki #999 ve #10 değerlerini otomatik senkronize et
+  var sv9=document.getElementById('simV999'),v9=document.getElementById('v999');
+  if(sv9&&v9&&!sv9.value&&v9.value)sv9.value=v9.value;
+  var sv10=document.getElementById('simV10'),v10=document.getElementById('v10');
+  if(sv10&&v10&&!sv10.value&&v10.value)sv10.value=v10.value;
+  simBindCanvas();
+  if(window._rawFanucProg||sonProg){
+    if(!SIM.segs.length)simReload(true);
+    else simFit();
+  } else {
+    simDraw();
+  }
   var el=document.getElementById('simlist');if(!el)return;
-  if(!sonProg){el.innerHTML='<div class="info">Önce Program sekmesinden program oluşturun.</div>';return;}
+  if(!sonProg){el.innerHTML='<div class="info">Önce Operasyon sekmesinden program oluşturun.</div>';return;}
   var v=getV();
   var kur=v.v999>0?v.mZ-v.v999:0;
   var tem=v.v10-2*kur;
@@ -4615,7 +5578,7 @@ function taramaIndir(){
 
 // ===== KAYDET / YÜKLE =====
 function otoKaydet(){
-  try{var v=getV();localStorage.setItem('cncV9',JSON.stringify({O:O,TK:TK,G:G,v:v,m:{mAd:rs('mAd'),mNo:rn('mNo'),mZ:rn('mZ'),mX:rn('mX'),mNot:rs('mNot')}}));}catch(e){}
+  try{var v=getV();localStorage.setItem('cncV9',JSON.stringify({O:O,TK:TK,G:G,v:v,m:{mAd:rs('mAd'),mNo:rn('mNo'),mZ:rn('mZ'),mX:rn('mX'),mNot:rs('mNot'),mPostProc:v.mPostProc,mExt:v.mExt,mAiMod:v.mAiMod,mNEnable:v.mNEnable,mVarFmt:v.mVarFmt,mTip:v.mTip,mMarka:v.mMarka,mBKonum:v.bKonum,mNokVir:v.mNokVir?'1':'0',mNSatir:String(v.mNSatir||10)}}));}catch(e){}
 }
 function otoYukle(){
   try{
@@ -4624,7 +5587,14 @@ function otoYukle(){
     if(d.v)Object.entries(d.v).forEach(function(kv){var el=document.getElementById(kv[0]);if(el&&el.tagName==='INPUT'){if(el.type==='checkbox')el.checked=!!kv[1];else el.value=kv[1];}});
     // Checkbox ayarları (kalıcı Y, hesap sadece başta)
     if(d.v){var yk=document.getElementById('yKalici');if(yk)yk.checked=!!d.v.yKalici;var hsb=document.getElementById('hesapSadeceBasta');if(hsb)hsb.checked=!!d.v.hesapSadeceBasta;}
-    if(d.m){['mAd','mNot'].forEach(function(k){var el=document.getElementById(k);if(el)el.value=d.m[k]||'';});if(d.m.mNo)document.getElementById('mNo').value=d.m.mNo;if(d.m.mZ)document.getElementById('mZ').value=d.m.mZ;if(d.m.mX)document.getElementById('mX').value=d.m.mX;}
+    if(d.m){
+      ['mAd','mNot'].forEach(function(k){var el=document.getElementById(k);if(el)el.value=d.m[k]||'';});
+      if(d.m.mNo)document.getElementById('mNo').value=d.m.mNo;
+      if(d.m.mZ)document.getElementById('mZ').value=d.m.mZ;
+      if(d.m.mX)document.getElementById('mX').value=d.m.mX;
+      ['mPostProc','mExt','mAiMod','mNEnable','mVarFmt','mTip','mMarka','mBKonum','mNokVir','mNSatir'].forEach(function(k){var el=document.getElementById(k);if(el&&d.m[k]!==undefined)el.value=d.m[k];});
+      if(typeof mTipDegis==='function')mTipDegis();
+    }
     oId=Math.max.apply(null,O.map(function(o){return o.id;}).concat([0]))+1;
     tId=Math.max.apply(null,TK.map(function(t){return t.id;}).concat([0]))+1;
     gId=Math.max.apply(null,G.map(function(g){return g.id;}).concat([0]))+1;
@@ -5570,7 +6540,8 @@ function tapIndir(){
     toast('❌ Önce program oluşturun!', 'err'); return;
   }
   var v = getV();
-  var fname = 'O' + (v.mNo||1) + '_' + (rs('mAd')||'PROGRAM').replace(/[^A-Z0-9]/gi,'_').toUpperCase() + '.TAP';
+  var ext = (v.mExt || 'TAP').replace(/^\./,'').toUpperCase();
+  var fname = 'O' + (v.mNo||1) + '_' + (rs('mAd')||'PROGRAM').replace(/[^A-Z0-9]/gi,'_').toUpperCase() + '.' + ext;
   try {
     // .TAP olarak indir - application/octet-stream zorlar uzantıyı
     var blob = new Blob([prog], {type:'application/octet-stream'});
@@ -5697,25 +6668,25 @@ function progDogrula(){
   if(prog.includes('M30')) iyi.push('M30 mevcut');
   else hatalar.push('M30 bulunamadı!');
 
-  // G5.1 AI kontur aktif mi
+  // Yüksek hız / kontur modu aktif mi
   if(prog.includes('G5.1 Q1')) iyi.push('G5.1 AI kontur aktif');
+  else if(prog.includes('G187')) iyi.push('G187 Haas kontur yumuşatma aktif');
+  else if(prog.includes('G64')) iyi.push('G64 sürekli yol aktif');
 
   // M9 soğutma kapanıyor mu
   if(prog.includes('M8') && prog.includes('M9')) iyi.push('Soğutma kapatma (M9) mevcut');
   else if(prog.includes('M8') && !prog.includes('M9')) uyarilar.push('M8 var ama M9 soğutma kapatma yok!');
 
-  // Takım değişimi sayısı
-  var tkDeg=(prog.match(/M6 T/g)||[]).length;
+  // Takım değişimi sayısı (Fanuc/Haas/Siemens/Mazak)
+  var tkDeg=(prog.match(/M6\s*T\d+|T\d+\s+(?:D\d+\s+)?M0?6/g)||[]).length;
   if(tkDeg>0) iyi.push(tkDeg+' takım değişimi');
 
-  // Program % ile başlayıp bitiyor mu
+  // Program başlangıç/bitiş işareti (profile göre)
+  var _ppV=getPostProc(v.mPostProc);
   var trimmed=prog.trim();
-  if(!trimmed.startsWith('%')) hatalar.push('Program % ile başlamıyor!');
-  if(!trimmed.endsWith('%')) hatalar.push('Program % ile bitmiyor!');
-  if(prog.includes('M30')) iyi.push('M30 mevcut');
-  if(prog.includes('G54')) iyi.push('G54 koordinat sistemi aktif');
-  if(prog.includes('G5.1')) iyi.push('G5.1 AI kontur aktif');
-  if(prog.includes('M9')) iyi.push('Soğutma kapatma (M9) mevcut');
+  if(_ppV.startMark==='%' && !trimmed.startsWith('%')) hatalar.push('Program % ile başlamıyor!');
+  if(_ppV.endMark==='%' && !trimmed.endsWith('%')) hatalar.push('Program % ile bitmiyor!');
+  iyi.push('Post-Processor: '+_ppV.ad+' (.'+(v.mExt||_ppV.ext)+')');
 
   // Panel oluştur
   var html2 = '';
@@ -5899,10 +6870,10 @@ function opEkleV10(){
   var tip=document.getElementById('yeniTip').value||'tarama';
   var tr=document.getElementById('yeniTr').value||'b0';
   oId++;gId++;
-  var devVarsayilan=(tip==='final'||tip==='kaba'||tip==='rayba')?1000:1800;
-  var ilrVarsayilan=(tip==='final'||tip==='kaba'||tip==='rayba')?100:3000;
+  var devVarsayilan=(tip==='final'||tip==='kaba'||tip==='rayba')?1000:(tip==='pcd'||tip==='matris')?800:(tip==='pah')?1200:(tip==='daireCep')?1500:1800;
+  var ilrVarsayilan=(tip==='final'||tip==='kaba'||tip==='rayba')?100:(tip==='pcd'||tip==='matris')?200:(tip==='pah')?600:(tip==='daireCep')?800:3000;
   var op=mkop(oId,tip,tr,1,devVarsayilan,ilrVarsayilan,(tr==='b180'?'B180 ':'B0 ')+(TL[tip]||tip)+' T1');
-  var deliksizOp=['yuzeyTarama','egimli','pocket','agizBicagi'];
+  var deliksizOp=['yuzeyTarama','egimli','pocket','daireCep','pah','pcd','matris','agizBicagi'];
   op.gruplar=deliksizOp.indexOf(tip)>=0?[]:[mkgrup(gId)];
   O.push(op);renderO();
 }
@@ -5911,6 +6882,238 @@ document.addEventListener('DOMContentLoaded',function(){
   O.forEach(function(op){if(!op.gruplar)op.gruplar=[];if(op.gruplar.length===0){gId++;op.gruplar=[mkgrup(gId)];}});
   renderO();
 });
+
+// ===== GRUPLARDA X-Y KOORDINAT MODU =====
+function grupKoordMod(opId,gid,xy){
+  gid=parseInt(gid);var op=O.find(function(o){return o.id===opId;});if(!op)return;
+  var g=op.gruplar.find(function(x){return x.id===gid;});if(!g)return;
+  if(xy&&!g.xy){var d=parseFloat(g.diag)||0,yf=parseFloat(g.yF)||0;g.x=Math.round(Math.sqrt(Math.max(0,d*d-yf*yf))*1000)/1000;g.y=yf;}
+  if(!xy&&g.xy){var X=parseFloat(g.x)||0,Y=parseFloat(g.y)||0;g.diag=Math.round(Math.hypot(X,Y)*1e6)/1e6;g.yF=Y;}
+  g.xy=!!xy;renderO();
+}
+// ===== G-KOD YORUMLAYICI (Fanuc Macro B alt kumesi) =====
+// Uretilen programi satir satir calistirir: makro degiskenler, IF/THEN/GOTO, G0-G3, sabit cevrimler (G81-G89, G76).
+// Cikti: takim yolu segmentleri, uyarilar ve istatistik. Saf fonksiyon (DOM kullanmaz), node'da test edilebilir.
+function gkodYorumla(prog,opt){
+  opt=opt||{};
+  var MAXSTEP=opt.maxStep||400000,TOL=opt.arcTol||0.02,RAPID=opt.rapid||12000;
+  var labels={},L=[],warns=[],warned={},vars={},seg=[],curLine=0;
+  var st={x:0,y:0,z:0,b:0,abs:true,mot:null,cycle:null,ret:98,cyc:{r:null,z:null,q:null},
+          spindle:false,cool:false,F:0,S:0,comp:false,approachZ:null,T:null};
+  var stats={cutLen:0,rapidLen:0,dwell:0,zMin:Infinity,zMax:-Infinity,holes:0,toolChanges:0,steps:0};
+
+  function W(sev,line,msg,key){
+    if(key){if(warned[key])return;warned[key]=1;}
+    warns.push({sev:sev,line:line,msg:msg});
+  }
+  function V(n){
+    if(n===0||n>=1000)return 0;
+    var v=vars[n];
+    if(v===undefined&&n>=992&&n<=999)return 0;
+    if(v===undefined){W('err',curLine,'#'+n+' değişkeni değer atanmadan okunuyor (boş değişken)','u'+n);return 0;}
+    return v;
+  }
+  function SIND(a){return Math.sin(a*Math.PI/180);}
+  function COSD(a){return Math.cos(a*Math.PI/180);}
+  function ev(e){
+    var s=e.replace(/#(\d+)/g,function(a,n){return 'V('+n+')';})
+      .replace(/SQRT\s*\[/gi,'Math.sqrt[').replace(/ABS\s*\[/gi,'Math.abs[')
+      .replace(/SIN\s*\[/gi,'SIND[').replace(/COS\s*\[/gi,'COSD[')
+      .replace(/\[/g,'(').replace(/\]/g,')')
+      .replace(/\bGE\b/g,'>=').replace(/\bLE\b/g,'<=').replace(/\bGT\b/g,'>').replace(/\bLT\b/g,'<')
+      .replace(/\bMOD\b/g,'%').replace(/\bEQ\b/g,'==').replace(/\bNE\b/g,'!=');
+    var chk=s.replace(/Math\.(sqrt|abs)|SIND|COSD|V\(/g,'').replace(/[0-9.]/g,'');
+    if(/[A-Za-z_$]/.test(chk))throw new Error('desteklenmeyen ifade: '+e);
+    return Function('V','SIND','COSD','return ('+s+');')(V,SIND,COSD);
+  }
+  function words(c){
+    var out=[],i=0,j,m,t,val,d;
+    while(i<c.length){
+      var ch=c.charAt(i);
+      if(!/[A-Za-z]/.test(ch)){i++;continue;}
+      var letter=ch.toUpperCase();i++;
+      while(c.charAt(i)===' ')i++;
+      if(c.charAt(i)==='['){
+        j=i;d=0;
+        do{if(c.charAt(j)==='[')d++;else if(c.charAt(j)===']')d--;j++;}while(j<c.length&&d>0);
+        val=ev(c.slice(i,j));
+      }else{
+        m=/^[-+]?(?:#\d+|\d*\.?\d+)/.exec(c.slice(i));
+        if(!m)continue;
+        t=m[0];j=i+t.length;
+        if(t.indexOf('#')>=0){var v=V(parseInt(t.replace(/[^\d]/g,''),10));val=(t.charAt(0)==='-')?-v:v;}
+        else val=parseFloat(t);
+      }
+      out.push([letter,val]);i=j;
+    }
+    return out;
+  }
+
+  // ---- satir hazirlik
+  prog.split('\n').forEach(function(r,i){
+    var c=r.replace(/\([^)]*\)/g,' ').replace(/;/g,' ').trim();
+    if(!c||c==='%'||/^O\d+/.test(c)){L.push({c:'',n:i+1});return;}
+    var m=c.match(/^N(\d+)\s*(.*)$/);
+    if(m){
+      if(labels[m[1]]!==undefined)W('err',i+1,'N'+m[1]+' etiketi programda birden fazla kez kullanılmış (GOTO yanlış yere gidebilir)','dup'+m[1]);
+      else labels[m[1]]=L.length;
+      c=m[2];
+    }
+    L.push({c:c,n:i+1});
+  });
+
+  // ---- hareket
+  function addSeg(type,x1,y1,z1,extra){
+    var s={t:type,x0:st.x,y0:st.y,z0:st.z,x1:x1,y1:y1,z1:z1,line:curLine,b:st.b,f:st.F,T:st.T};
+    if(extra)for(var k in extra)s[k]=extra[k];
+    var len=extra&&extra.len!==undefined?extra.len:Math.sqrt(Math.pow(x1-st.x,2)+Math.pow(y1-st.y,2)+Math.pow(z1-st.z,2));
+    s.len=len;
+    if(type==='feed'){stats.cutLen+=len;} else stats.rapidLen+=len;
+    if(seg.length<250000)seg.push(s);
+    st.x=x1;st.y=y1;st.z=z1;
+    if(z1<stats.zMin)stats.zMin=z1;
+    if(z1>stats.zMax)stats.zMax=z1;
+  }
+  function lineMove(type,x1,y1,z1){
+    var dxy=Math.abs(x1-st.x)>1e-9||Math.abs(y1-st.y)>1e-9;
+    if(type==='feed'){
+      if(!st.spindle)W('warn',curLine,'İş mili durmuşken (M5) kesme hareketi var','sp'+curLine);
+      if(!(st.F>0))W('err',curLine,'Kesme hareketi var ama ilerleme (F) tanımlı değil','f0');
+    }else{
+      if(dxy&&Math.hypot(x1-st.x,y1-st.y)>5&&st.approachZ!==null&&st.z<st.approachZ-0.001)
+        W('warn',curLine,'Hızlı (G0) XY hareketi yaklaşma düzleminin altında (Z='+st.z.toFixed(2)+', düzlem='+st.approachZ.toFixed(2)+') — çarpma riski','rz'+curLine);
+      if(!dxy&&z1<st.z-1e-9)st.approachZ=z1;
+    }
+    if(!st.comp&&Math.abs(z1-st.z)>1e-9&&!warned.g43){W('warn',curLine,'G43 (takım boyu telafisi) öncesinde Z hareketi var','g43');}
+    addSeg(type,x1,y1,z1);
+  }
+  function arcMove(ccw,x1,y1,z1,I,J){
+    var cx=st.x+I,cy=st.y+J,r0=Math.hypot(st.x-cx,st.y-cy),r1=Math.hypot(x1-cx,y1-cy);
+    if(!st.spindle)W('warn',curLine,'İş mili durmuşken (M5) yay hareketi var','sp'+curLine);
+    if(!(st.F>0))W('err',curLine,'Kesme hareketi var ama ilerleme (F) tanımlı değil','f0');
+    if(r0<1e-9){W('err',curLine,'Yay merkezi başlangıç noktasıyla aynı (I/J = 0)','a0'+curLine);return;}
+    if(Math.abs(r0-r1)>TOL)W('err',curLine,'Yay yarıçapı uyuşmuyor: başlangıç '+r0.toFixed(3)+' / bitiş '+r1.toFixed(3)+' (kontrol alarm verir)','ar'+curLine);
+    var a0=Math.atan2(st.y-cy,st.x-cx),a1=Math.atan2(y1-cy,x1-cx),sw;
+    if(Math.abs(x1-st.x)<1e-9&&Math.abs(y1-st.y)<1e-9)sw=2*Math.PI;
+    else{sw=ccw?(a1-a0):(a0-a1);while(sw<=1e-12)sw+=2*Math.PI;while(sw>2*Math.PI)sw-=2*Math.PI;}
+    var len=Math.sqrt(Math.pow(r0*sw,2)+Math.pow(z1-st.z,2));
+    addSeg('feed',x1,y1,z1,{arc:1,cx:cx,cy:cy,r:r0,ccw:ccw?1:0,sw:sw,len:len});
+  }
+  function doCycle(x,y){
+    var c=st.cyc,z0=st.z;
+    if(c.r===null||c.z===null){W('err',curLine,'Çevrimde R veya Z tanımlı değil','cz'+curLine);return;}
+    if(c.r<=c.z)W('err',curLine,'Çevrimde R noktası ('+c.r.toFixed(2)+') Z hedefinden ('+c.z.toFixed(2)+') aşağıda veya eşit','rz2'+curLine);
+    if(Math.abs(x-st.x)>1e-9||Math.abs(y-st.y)>1e-9)addSeg('rapid',x,y,st.z);
+    addSeg('rapid',x,y,c.r);
+    if(!st.spindle&&st.cycle!==85&&st.cycle!==86)W('warn',curLine,'İş mili durmuşken çevrim çalışıyor','sp'+curLine);
+    addSeg('feed',x,y,c.z);
+    addSeg('rapid',x,y,st.ret===98?Math.max(z0,c.r):c.r);
+    stats.holes++;
+  }
+
+  function exec(c){
+    var w=words(c),G=[],M=[],P={},skip=false,i;
+    w.forEach(function(p){
+      if(p[0]==='G')G.push(p[1]);else if(p[0]==='M')M.push(p[1]);else P[p[0]]=p[1];
+    });
+    G.forEach(function(g){
+      if(g===0||g===1||g===2||g===3){st.mot=g;st.cycle=null;}
+      else if(g===4){stats.dwell+=(P.X!==undefined?P.X:(P.P||0));skip=true;}
+      else if(g===28){skip=true;}
+      else if(g===43){st.comp=true;}
+      else if(g===49){st.comp=false;}
+      else if(g===80){st.cycle=null;}
+      else if((g>=81&&g<=89)||g===76){st.cycle=g;st.mot=null;}
+      else if(g===90)st.abs=true;
+      else if(g===91)st.abs=false;
+      else if(g===98)st.ret=98;
+      else if(g===99)st.ret=99;
+    });
+    M.forEach(function(m){
+      if(m===3||m===4)st.spindle=true;
+      else if(m===5)st.spindle=false;
+      else if(m===6){stats.toolChanges++;st.T=P.T;st.comp=false;warned.g43=0;}
+      else if(m===8)st.cool=true;
+      else if(m===9)st.cool=false;
+      else if(m===100)st.b=0;
+      else if(m===101)st.b=180;
+      else if(m===30||m===2)st.end=true;
+    });
+    if(P.F!==undefined)st.F=P.F;
+    if(P.S!==undefined)st.S=P.S;
+    if(P.B!==undefined)st.b=P.B;
+    if(st.comp)warned.g43=1;
+    if(skip)return;
+    var hasXYZ=P.X!==undefined||P.Y!==undefined||P.Z!==undefined;
+    if(st.cycle!==null){
+      if(P.R!==undefined)st.cyc.r=P.R;
+      if(P.Z!==undefined)st.cyc.z=P.Z;
+      if(P.Q!==undefined)st.cyc.q=P.Q;
+      if(P.X!==undefined||P.Y!==undefined)
+        doCycle(P.X!==undefined?(st.abs?P.X:st.x+P.X):st.x,P.Y!==undefined?(st.abs?P.Y:st.y+P.Y):st.y);
+      return;
+    }
+    var tamDaire=(st.mot>=2)&&(P.I!==undefined||P.J!==undefined);
+    if(st.mot===null||(!hasXYZ&&!tamDaire))return;
+    var tx=P.X!==undefined?(st.abs?P.X:st.x+P.X):st.x,
+        ty=P.Y!==undefined?(st.abs?P.Y:st.y+P.Y):st.y,
+        tz=P.Z!==undefined?(st.abs?P.Z:st.z+P.Z):st.z;
+    if(st.mot===0)lineMove('rapid',tx,ty,tz);
+    else if(st.mot===1)lineMove('feed',tx,ty,tz);
+    else arcMove(st.mot===3,tx,ty,tz,P.I||0,P.J||0);
+  }
+
+  // ---- calistir
+  var pc=0,m;
+  while(pc<L.length){
+    if(++stats.steps>MAXSTEP){W('err',curLine,'Program '+MAXSTEP+' adımdan sonra bitmedi — sonsuz döngü şüphesi','loop');break;}
+    var ln=L[pc];curLine=ln.n;var c=ln.c;
+    if(!c){pc++;continue;}
+    try{
+      if((m=c.match(/^IF\s*(\[.*\])\s*GOTO\s*(\d+)\s*$/i))){
+        if(ev(m[1])){
+          if(labels[m[2]]===undefined){W('err',curLine,'GOTO '+m[2]+': bu numaralı etiket (N'+m[2]+') yok','nl'+m[2]);break;}
+          pc=labels[m[2]];continue;
+        }
+      }else if((m=c.match(/^IF\s*(\[.*?\])\s*THEN\s*#(\d+)\s*=\s*(.+)$/i))){
+        if(ev(m[1])){
+          var n=parseInt(m[2],10),val=ev(m[3]);
+          if(n===3000){W('err',curLine,'Program alarm verecek (#3000 = '+val+')','a3000');break;}
+          vars[n]=val;
+        }
+      }else if((m=c.match(/^GOTO\s*(\d+)\s*$/i))){
+        if(labels[m[1]]===undefined){W('err',curLine,'GOTO '+m[1]+': bu numaralı etiket (N'+m[1]+') yok','nl'+m[1]);break;}
+        pc=labels[m[1]];continue;
+      }else if((m=c.match(/^#(\d+)\s*=\s*(.+)$/))){
+        vars[parseInt(m[1],10)]=ev(m[2]);
+      }else{
+        exec(c);
+        if(st.end)break;
+      }
+    }catch(e){W('err',curLine,'Satır yorumlanamadı: '+e.message,'ex'+curLine);}
+    pc++;
+  }
+  if(!st.end&&stats.steps<=MAXSTEP)W('warn',L.length,'Program sonunda M30 yok','m30');
+  var tm=stats.dwell/60;
+  seg.forEach(function(q){tm+=(q.t==='feed')?(q.len/(q.f>0?q.f:1000)):(q.len/RAPID);});
+  stats.minutes=tm;
+  if(stats.zMin===Infinity)stats.zMin=0;if(stats.zMax===-Infinity)stats.zMax=0;
+  stats.toolDia=vars[11]||0;
+  return {seg:seg,warns:warns,stats:stats,vars:vars};
+}
+// ===== PROGRAM KONTROLU (uyarilar) =====
+var _tyRes=null;
+function takimYoluCalistir(prog){
+  var card=document.getElementById('tyCard');if(!card)return;
+  _tyRes=gkodYorumla(prog);var s=_tyRes.stats;
+  var gr={};_tyRes.warns.forEach(function(w){var k=w.sev+'|'+w.msg.replace(/\d+(\.\d+)?/g,'#');if(!gr[k])gr[k]={w:w,n:0,lines:[]};gr[k].n++;if(gr[k].lines.length<4)gr[k].lines.push(w.line);});
+  var list=Object.keys(gr).map(function(k){return gr[k];}).sort(function(a,b){return (a.w.sev==='err'?0:1)-(b.w.sev==='err'?0:1);});
+  var u='';
+  list.slice(0,30).forEach(function(g){u+='<div class="info warn">'+(g.w.sev==='err'?'🔴':'🟡')+' '+g.w.msg+(g.n>1?' <b>('+g.n+' kez)</b>':'')+' <span style="opacity:.7">— satır '+g.lines.join(', ')+(g.n>4?'…':'')+'</span></div>';});
+  if(!list.length)u='<div class="info ok">✅ Program kontrolü temiz ('+s.steps+' adım yorumlandı): boş değişken, yay yarıçapı hatası, döngü veya N etiketi sorunu bulunmadı.</div>';
+  document.getElementById('tyUyari').innerHTML=u;
+  card.style.display='block';
+}
 </script>
 <!-- ===== PAGE 9: KAYITLAR ===== -->
 <div class="pg" id="pg9">
@@ -5922,6 +7125,5 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 </div>
 <script>goTab(0);</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f0f03d0605bf45f1a3b17cf7d5e6861f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
